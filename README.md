@@ -12,7 +12,7 @@
 
 ## ความสามารถ
 
-- สมัครสมาชิกด้วยชื่อผู้ใช้ อีเมล และรหัสผ่าน; เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมล
+- สมัครสมาชิกด้วยชื่อผู้ใช้และรหัสผ่าน โดยอีเมลไม่บังคับ; เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมล
 - ใช้ Supabase Auth เก็บและตรวจรหัสผ่าน โดยตาราง `users` เก็บเฉพาะชื่อผู้ใช้ ไม่เก็บรหัสผ่านที่ถอดกลับได้
 - แยกสินค้าและยอดขายตามบัญชีผู้ใช้ด้วย Row Level Security (RLS)
 - Dashboard, จัดการสินค้า, บันทึกการขาย และประวัติการขาย
@@ -22,19 +22,24 @@
 
 ## ตั้งค่า Supabase
 
-1. สร้างโปรเจกต์ Supabase และเปิด **Authentication → Providers → Email** โดยปิดการยืนยันอีเมล เพื่อให้สมัครแล้วเข้าสู่ระบบได้ทันที
+1. สร้างโปรเจกต์ Supabase และเปิด **Authentication → Providers → Email** การสมัครโดยไม่กรอกอีเมลจะยืนยันบัญชีให้อัตโนมัติ ส่วนผู้ใช้ที่กรอกอีเมลจะทำตามการตั้งค่ายืนยันอีเมลของโปรเจกต์
 2. เปิด SQL Editor แล้วรัน [supabase/schema.sql](./supabase/schema.sql) เพื่อสร้างตาราง, RLS policies, trigger และฟังก์ชัน RPC
-3. ติดตั้ง Supabase CLI, เชื่อมโปรเจกต์ แล้ว deploy Edge Function สำหรับล็อกอิน:
+3. ติดตั้ง Supabase CLI, เชื่อมโปรเจกต์ แล้ว deploy Edge Functions สำหรับสมัครและล็อกอิน:
 
    ```sh
    supabase login
    supabase link --project-ref your-project-ref
    supabase functions deploy login
+   supabase functions deploy signup
    ```
 
-   `supabase/config.toml` ตั้งให้ `login` รับคำขอแบบไม่ต้องมี JWT เพราะผู้ใช้ยังไม่ได้ล็อกอิน; ฟังก์ชันใช้ service-role key ฝั่ง server เท่านั้นเพื่อค้นหาบัญชี และไม่ส่งอีเมลกลับให้ client
+   `supabase/config.toml` ตั้งให้ทั้งสองฟังก์ชันรับคำขอแบบไม่ต้องมี JWT เพราะผู้ใช้ยังไม่ได้ล็อกอิน; `signup` ใช้ service-role key เฉพาะฝั่ง server เพื่อสร้างบัญชีที่ไม่มีอีเมล และ `login` ใช้ค้นหาบัญชีตามชื่อผู้ใช้
+
+   หากสมัครแล้วพบ CORS หรือ preflight `404` ให้ deploy `signup` ไปยังโปรเจกต์เดียวกับ `VITE_SUPABASE_URL`; Edge Function นี้จัดการ `OPTIONS` preflight ไว้แล้ว
 4. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ Project URL และ publishable key จากหน้า **Project Settings → API**
 5. รันแอปใหม่หลังแก้ `.env.local`
+
+เมื่อไม่กรอกอีเมล ระบบจะสร้างอีเมลภายในตามชื่อผู้ใช้สำหรับ Supabase Auth เท่านั้น (ไม่สามารถรับอีเมลหรือใช้กู้คืนบัญชีได้) หากต้องการกู้คืนบัญชีทางอีเมล ให้กรอกอีเมลจริงตอนสมัคร
 
 ```sh
 npm install

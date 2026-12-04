@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { FunctionsHttpError } from '@supabase/supabase-js'
+import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { useAuth } from '../context/useAuth'
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { CenteredState } from '../components/ui/PageHeading'
@@ -32,7 +32,7 @@ export default function LoginPage() {
           <h1>{t('เชื่อมต่อ Supabase')}</h1>
           <p>{t('เพิ่ม URL และ publishable key ของโปรเจกต์ Supabase ในไฟล์')} <code>.env.local</code></p>
           <pre>{`VITE_SUPABASE_URL=https://cxyuwlemnfrgaamazcnn.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key`}</pre>
-          <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor และ deploy login function ก่อนเริ่มแอป')}</p>
+          <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor และ deploy login และ signup functions ก่อนเริ่มแอป')}</p>
           <LanguageSwitch className="auth-language-switch" />
         </section>
       </CenteredState>
@@ -69,18 +69,39 @@ export default function LoginPage() {
           throw new Error(t('ชื่อผู้ใช้ต้องมี 3-32 ตัว และใช้ a-z, 0-9, จุด ขีดกลาง หรือขีดล่าง'))
         }
 
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { data: { username: normalizedUsername } },
+        const { data, error: signUpError } = await supabase.functions.invoke('signup', {
+          body: {
+            username: normalizedUsername,
+            email: email.trim(),
+            password,
+          },
         })
+
+        if (signUpError instanceof FunctionsHttpError) {
+          const response = await signUpError.context.json()
+          throw new Error(response.error || signUpError.message)
+        }
         if (signUpError) throw signUpError
-        if (!data.session) {
-          setMessage('สมัครแล้ว แต่ยังเข้าสู่ระบบไม่ได้ กรุณาปิดการยืนยันอีเมลใน Supabase')
+
+        if (data?.session?.access_token && data.session.refresh_token) {
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token,
+          })
+          if (sessionError) throw sessionError
+          return
+        }
+
+        if (data?.emailConfirmationRequired) {
+          setMessage('สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ')
+        } else {
+          throw new Error(t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
         }
       }
     } catch (requestError) {
-      setError(requestError.message || t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
+      setError(requestError instanceof FunctionsFetchError
+        ? t('เรียก Edge Function ไม่สำเร็จ ตรวจสอบว่า deploy function ไปยัง Supabase โปรเจกต์ที่ตั้งค่าไว้แล้ว')
+        : requestError.message || t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
     } finally {
       setIsSubmitting(false)
     }
@@ -103,7 +124,7 @@ export default function LoginPage() {
         <p className="auth-description">
           {t(mode === 'login'
             ? 'เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมลเพื่อจัดการร้านค้าของคุณ'
-            : 'สมัครด้วยชื่อผู้ใช้ อีเมล และรหัสผ่าน เพื่อเริ่มจัดการร้านค้าของคุณ')}
+              : 'สมัครด้วยชื่อผู้ใช้และรหัสผ่าน อีเมลไม่บังคับ หากไม่ใส่อีเมลจะกู้คืนบัญชีทางอีเมลไม่ได้')}
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -128,7 +149,7 @@ export default function LoginPage() {
                   autoFocus
                   maxLength="32"
                   minLength="3"
-                  pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}"
+                  pattern={'[A-Za-z0-9][A-Za-z0-9._\\x2D]{2,31}'}
                   required
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
@@ -136,11 +157,10 @@ export default function LoginPage() {
                 />
               </label>
               <label>
-                <span>{t('อีเมล')}</span>
+                <span>{t('อีเมล (ไม่บังคับ)')}</span>
                 <input
                   autoComplete="email"
                   type="email"
-                  required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="name@example.com"
@@ -187,7 +207,9 @@ export default function LoginPage() {
           {t(mode === 'login' ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?')}
           <button
             onClick={() => {
-              setMode(mode === 'login' ? 'signup' : 'login')
+              const nextMode = mode === 'login' ? 'signup' : 'login'
+              setMode(nextMode)
+              if (nextMode === 'signup') setPassword('')
               setError('')
               setMessage('')
             }}
