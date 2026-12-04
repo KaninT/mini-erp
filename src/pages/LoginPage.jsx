@@ -1,17 +1,22 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { useAuth } from '../context/useAuth'
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { CenteredState } from '../components/ui/PageHeading'
 import { useLanguage } from '../context/useLanguage'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
+import Icon from '../components/ui/Icon'
 
 export default function LoginPage() {
   const { user, error: authError } = useAuth()
   const { language, t } = useLanguage()
   const [mode, setMode] = useState('login')
+  const [identifier, setIdentifier] = useState('')
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -27,7 +32,7 @@ export default function LoginPage() {
           <h1>{t('เชื่อมต่อ Supabase')}</h1>
           <p>{t('เพิ่ม URL และ publishable key ของโปรเจกต์ Supabase ในไฟล์')} <code>.env.local</code></p>
           <pre>{`VITE_SUPABASE_URL=https://cxyuwlemnfrgaamazcnn.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key`}</pre>
-          <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor แล้วเริ่มแอปใหม่')}</p>
+          <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor และ deploy login function ก่อนเริ่มแอป')}</p>
           <LanguageSwitch className="auth-language-switch" />
         </section>
       </CenteredState>
@@ -41,23 +46,41 @@ export default function LoginPage() {
 
     try {
       if (mode === 'login') {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
+        const { data, error: loginError } = await supabase.functions.invoke('login', {
+          body: { identifier: identifier.trim(), password },
         })
-        if (signInError) throw signInError
+        if (loginError instanceof FunctionsHttpError) {
+          const response = await loginError.context.json()
+          throw new Error(response.error || loginError.message)
+        }
+        if (loginError) throw loginError
+        if (!data?.session?.access_token || !data.session.refresh_token) {
+          throw new Error(t('ไม่สามารถเข้าสู่ระบบได้ กรุณาลองอีกครั้ง'))
+        }
+
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        })
+        if (sessionError) throw sessionError
       } else {
+        const normalizedUsername = username.trim().toLowerCase()
+        if (!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(normalizedUsername)) {
+          throw new Error(t('ชื่อผู้ใช้ต้องมี 3-32 ตัว และใช้ a-z, 0-9, จุด ขีดกลาง หรือขีดล่าง'))
+        }
+
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
+          options: { data: { username: normalizedUsername } },
         })
         if (signUpError) throw signUpError
         if (!data.session) {
-          setMessage('สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ')
+          setMessage('สมัครแล้ว แต่ยังเข้าสู่ระบบไม่ได้ กรุณาปิดการยืนยันอีเมลใน Supabase')
         }
       }
     } catch (requestError) {
-      setError(requestError.message)
+      setError(requestError.message || t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
     } finally {
       setIsSubmitting(false)
     }
@@ -79,34 +102,75 @@ export default function LoginPage() {
         <h1>{t(mode === 'login' ? 'เข้าสู่ระบบ' : 'สร้างบัญชีร้านค้า')}</h1>
         <p className="auth-description">
           {t(mode === 'login'
-            ? 'เข้าสู่ระบบเพื่อจัดการสินค้าและยอดขายของคุณ'
-            : 'สมัครด้วยอีเมลเพื่อเริ่มจัดการร้านค้าของคุณ')}
+            ? 'เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมลเพื่อจัดการร้านค้าของคุณ'
+            : 'สมัครด้วยชื่อผู้ใช้ อีเมล และรหัสผ่าน เพื่อเริ่มจัดการร้านค้าของคุณ')}
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          <label>
-            <span>{t('อีเมล')}</span>
-            <input
-              autoComplete="email"
-              autoFocus
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="name@example.com"
-            />
-          </label>
+          {mode === 'login' ? (
+            <label>
+              <span>{t('ชื่อผู้ใช้หรืออีเมล')}</span>
+              <input
+                autoComplete="username"
+                autoFocus
+                required
+                value={identifier}
+                onChange={(event) => setIdentifier(event.target.value)}
+                placeholder={t('ชื่อผู้ใช้หรือ name@example.com')}
+              />
+            </label>
+          ) : (
+            <>
+              <label>
+                <span>{t('ชื่อผู้ใช้')}</span>
+                <input
+                  autoComplete="username"
+                  autoFocus
+                  maxLength="32"
+                  minLength="3"
+                  pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}"
+                  required
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  placeholder="username"
+                />
+              </label>
+              <label>
+                <span>{t('อีเมล')}</span>
+                <input
+                  autoComplete="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="name@example.com"
+                />
+              </label>
+            </>
+          )}
           <label>
             <span>{t('รหัสผ่าน')}</span>
-            <input
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              minLength="6"
-              required
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder={t('อย่างน้อย 6 ตัวอักษร')}
-            />
+            <div className="auth-password-field">
+              <input
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                minLength="6"
+                required
+                type={isPasswordVisible ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={t('อย่างน้อย 6 ตัวอักษร')}
+              />
+              <button
+                aria-label={t(isPasswordVisible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน')}
+                aria-pressed={isPasswordVisible}
+                className="auth-password-toggle"
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+                title={t(isPasswordVisible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน')}
+                type="button"
+              >
+                <Icon name={isPasswordVisible ? 'eyeOff' : 'eye'} size={18} />
+              </button>
+            </div>
           </label>
           {(error || authError) && <div className="auth-error" role="alert">{error || authError}</div>}
           {message && <div className="auth-message" role="status">{t(message)}</div>}

@@ -21,6 +21,13 @@ create table if not exists public.sales (
   unique (user_id, receipt_number)
 );
 
+create table if not exists public.users (
+  id uuid primary key references auth.users (id) on delete cascade,
+  username text not null unique
+    check (username ~ '^[a-z0-9][a-z0-9_.-]{2,31}$'),
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.sample_products (
   code text primary key check (length(trim(code)) > 0),
   name text not null check (length(trim(name)) > 0),
@@ -46,7 +53,12 @@ create index if not exists sales_user_created_at_idx
 
 alter table public.products enable row level security;
 alter table public.sales enable row level security;
+alter table public.users enable row level security;
 alter table public.sample_products enable row level security;
+
+drop policy if exists users_select_own on public.users;
+create policy users_select_own on public.users
+  for select to authenticated using ((select auth.uid()) = id);
 
 drop policy if exists products_select_own on public.products;
 create policy products_select_own on public.products
@@ -88,10 +100,46 @@ drop policy if exists sample_products_select_authenticated on public.sample_prod
 create policy sample_products_select_authenticated on public.sample_products
   for select to authenticated using (true);
 
-grant usage on schema public to authenticated;
+grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete on public.products, public.sales to authenticated;
+grant select on public.users to authenticated, service_role;
 grant select on public.sample_products to authenticated;
-revoke all on public.products, public.sales, public.sample_products from public, anon;
+revoke all on public.users, public.products, public.sales, public.sample_products from public, anon;
+
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  normalized_username text;
+begin
+  normalized_username := pg_catalog.lower(
+    pg_catalog.btrim(new.raw_user_meta_data ->> 'username')
+  );
+
+  if normalized_username is null then
+    return new;
+  end if;
+
+  if normalized_username !~ '^[a-z0-9][a-z0-9_.-]{2,31}$' then
+    raise exception 'A valid username is required';
+  end if;
+
+  insert into public.users (id, username)
+  values (new.id, normalized_username);
+
+  return new;
+end;
+$$;
+
+revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_auth_user();
 
 create or replace function public.initialize_store(
   p_products jsonb,

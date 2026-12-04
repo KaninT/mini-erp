@@ -1,0 +1,4 @@
+project_id = "mini-erp"
+
+[functions.login]
+verify_jwt = false

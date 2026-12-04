@@ -12,7 +12,8 @@
 
 ## ความสามารถ
 
-- สมัครสมาชิกและเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน
+- สมัครสมาชิกด้วยชื่อผู้ใช้ อีเมล และรหัสผ่าน; เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมล
+- ใช้ Supabase Auth เก็บและตรวจรหัสผ่าน โดยตาราง `users` เก็บเฉพาะชื่อผู้ใช้ ไม่เก็บรหัสผ่านที่ถอดกลับได้
 - แยกสินค้าและยอดขายตามบัญชีผู้ใช้ด้วย Row Level Security (RLS)
 - Dashboard, จัดการสินค้า, บันทึกการขาย และประวัติการขาย
 - บันทึกการขายผ่าน RPC ที่ตรวจสอบและตัดสต็อกใน transaction เดียว
@@ -21,10 +22,19 @@
 
 ## ตั้งค่า Supabase
 
-1. สร้างโปรเจกต์ Supabase และเปิด **Authentication → Providers → Email**
-2. เปิด SQL Editor แล้วรัน [supabase/schema.sql](./supabase/schema.sql) เพื่อสร้างตาราง, RLS policies และฟังก์ชัน RPC
-3. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ Project URL และ publishable key จากหน้า **Project Settings → API**
-4. รันแอปใหม่หลังแก้ `.env.local`
+1. สร้างโปรเจกต์ Supabase และเปิด **Authentication → Providers → Email** โดยปิดการยืนยันอีเมล เพื่อให้สมัครแล้วเข้าสู่ระบบได้ทันที
+2. เปิด SQL Editor แล้วรัน [supabase/schema.sql](./supabase/schema.sql) เพื่อสร้างตาราง, RLS policies, trigger และฟังก์ชัน RPC
+3. ติดตั้ง Supabase CLI, เชื่อมโปรเจกต์ แล้ว deploy Edge Function สำหรับล็อกอิน:
+
+   ```sh
+   supabase login
+   supabase link --project-ref your-project-ref
+   supabase functions deploy login
+   ```
+
+   `supabase/config.toml` ตั้งให้ `login` รับคำขอแบบไม่ต้องมี JWT เพราะผู้ใช้ยังไม่ได้ล็อกอิน; ฟังก์ชันใช้ service-role key ฝั่ง server เท่านั้นเพื่อค้นหาบัญชี และไม่ส่งอีเมลกลับให้ client
+4. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ Project URL และ publishable key จากหน้า **Project Settings → API**
+5. รันแอปใหม่หลังแก้ `.env.local`
 
 ```sh
 npm install
@@ -46,6 +56,19 @@ npm test
 ```
 
 ใช้เฉพาะ anon/publishable key ในเว็บแอป และห้ามนำ `service_role` key มาใส่ใน `VITE_*` หรือ commit ลง repository
+
+## สร้างบัญชี superuser
+
+สร้างบัญชี `superuser@mail.com` โดยไม่ต้องสมัครผ่านหน้าเว็บ ด้วย Supabase Admin API (ยืนยันอีเมลให้อัตโนมัติ) เปิด PowerShell ที่โฟลเดอร์โปรเจกต์แล้วกำหนดตัวแปรสภาพแวดล้อมชั่วคราว:
+
+```powershell
+$env:SUPABASE_URL = "https://your-project.supabase.co"
+$env:SUPABASE_SECRET_KEY = "your-secret-key"
+$env:SUPERUSER_PASSWORD = "your-password"
+npm run create:superuser
+```
+
+หากใช้ `service_role` key แบบเดิม ให้กำหนดเป็น `SUPABASE_SERVICE_ROLE_KEY` แทน `SUPABASE_SECRET_KEY` ตั้ง `SUPERUSER_PASSWORD` เป็นรหัสผ่านที่ต้องการ (อย่างน้อย 6 ตัวอักษร) สคริปต์จะไม่บันทึกรหัสผ่านหรือ key ลงในโค้ด ควรใช้รหัสผ่านที่รัดกุมและไม่ซ้ำใน production และห้ามนำ key สำหรับจัดการระบบไปไว้ในเว็บเบราว์เซอร์หรือ Git บัญชีนี้เข้าสู่ระบบด้วยอีเมลได้ แต่ไม่ได้สร้างชื่อผู้ใช้ในตาราง `users` อัตโนมัติ
 
 ## การย้ายข้อมูลเดิม
 
