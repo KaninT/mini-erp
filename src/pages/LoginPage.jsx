@@ -25,8 +25,8 @@ export default function LoginPage() {
           <span className="auth-brand-mark">{language === 'en' ? 'M' : 'ม'}</span>
           <div className="eyebrow">{t('ตั้งค่าครั้งแรก')}</div>
           <h1>{t('เชื่อมต่อ Supabase')}</h1>
-          <p>{t('เพิ่ม URL และ anon key ของโปรเจกต์ Supabase ในไฟล์')} <code>.env.local</code></p>
-          <pre>{`VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-key`}</pre>
+          <p>{t('เพิ่ม URL และ publishable key ของโปรเจกต์ Supabase ในไฟล์')} <code>.env.local</code></p>
+          <pre>{`VITE_SUPABASE_URL=https://cxyuwlemnfrgaamazcnn.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key`}</pre>
           <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor แล้วเริ่มแอปใหม่')}</p>
           <LanguageSwitch className="auth-language-switch" />
         </section>

@@ -23,13 +23,15 @@
 
 1. สร้างโปรเจกต์ Supabase และเปิด **Authentication → Providers → Email**
 2. เปิด SQL Editor แล้วรัน [supabase/schema.sql](./supabase/schema.sql) เพื่อสร้างตาราง, RLS policies และฟังก์ชัน RPC
-3. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ Project URL และ anon/publishable key จากหน้า **Project Settings → API**
+3. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ Project URL และ publishable key จากหน้า **Project Settings → API**
 4. รันแอปใหม่หลังแก้ `.env.local`
 
 ```sh
 npm install
 npm run dev
 ```
+
+เว็บแอปเชื่อมต่อผ่าน Supabase Data API ด้วย Project URL และ publishable key ไม่ใช้ PostgreSQL connection string โดยตรง เพราะรหัสผ่านฐานข้อมูลต้องเก็บไว้ฝั่ง backend เท่านั้น
 
 สร้าง production build:
 
