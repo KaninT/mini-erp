@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.78.0'
+import { getUsernameFromIdentifier } from './identifier.js'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,11 +61,12 @@ Deno.serve(async (request) => {
   })
 
   let email = identifier.trim()
-  if (!email.includes('@')) {
+  const username = getUsernameFromIdentifier(email)
+  if (username !== null) {
     const { data: profile, error: profileError } = await serviceClient
       .from('users')
       .select('id')
-      .eq('username', email.toLowerCase())
+      .eq('username', username)
       .maybeSingle()
 
     if (profileError) {
