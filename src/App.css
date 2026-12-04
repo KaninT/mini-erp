@@ -18,8 +18,8 @@ button {
 
 .sidebar {
   align-items: stretch;
-  background: #16231f;
-  color: #d3ded8;
+  background: #161d23;
+  color: #d3d9de;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -52,9 +52,9 @@ button {
 .avatar,
 .topbar-avatar {
   align-items: center;
-  background: #b7efce;
+  background: #b7d3ef;
   border-radius: 12px;
-  color: #183329;
+  color: #182633;
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 19px;
@@ -70,7 +70,7 @@ button {
 }
 
 .brand-toggle:hover {
-  background: #d0f5dd;
+  background: #d0e3f5;
 }
 
 .brand strong,
@@ -92,13 +92,13 @@ button {
 }
 
 .brand small {
-  color: #91a39a;
+  color: #919aa3;
   font-size: 11px;
   margin-top: 3px;
 }
 
 .sidebar-label {
-  color: #71847a;
+  color: #717b84;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .12em;
@@ -116,7 +116,7 @@ button {
   background: transparent;
   border: 0;
   border-radius: 10px;
-  color: #a9bbb1;
+  color: #a9b2bb;
   display: flex;
   font-size: 13px;
   gap: 12px;
@@ -128,21 +128,21 @@ button {
 }
 
 .nav-item:hover {
-  background: #23332d;
+  background: #232b33;
   color: white;
 }
 
 .nav-item.active {
-  background: #2a3a33;
-  color: #c4f1d3;
+  background: #2a323a;
+  color: #c4dbf1;
   font-weight: 650;
 }
 
 .nav-count {
   align-items: center;
-  background: #42584c;
+  background: #424d58;
   border-radius: 20px;
-  color: #e6f4ea;
+  color: #e6edf4;
   display: inline-flex;
   font-size: 10px;
   height: 20px;
@@ -157,8 +157,8 @@ button {
 }
 
 .sidebar-help {
-  background: #1e3028;
-  border: 1px solid #304239;
+  background: #1e2730;
+  border: 1px solid #303942;
   border-radius: 12px;
   margin: 0 2px 20px;
   padding: 14px 13px;
@@ -166,9 +166,9 @@ button {
 
 .help-icon {
   align-items: center;
-  background: #2e473b;
+  background: #2e3b47;
   border-radius: 8px;
-  color: #b7efce;
+  color: #b7d3ef;
   display: flex;
   height: 31px;
   justify-content: center;
@@ -177,12 +177,12 @@ button {
 }
 
 .sidebar-help strong {
-  color: #e3ece7;
+  color: #e3e8ec;
   font-size: 11px;
 }
 
 .sidebar-help p {
-  color: #8ea095;
+  color: #8e97a0;
   font-size: 10px;
   line-height: 1.65;
   margin: 5px 0 0;
@@ -190,8 +190,8 @@ button {
 
 .language-switch {
   align-items: center;
-  background: #1e3028;
-  border: 1px solid #304239;
+  background: #1e2730;
+  border: 1px solid #303942;
   border-radius: 8px;
   display: inline-flex;
   gap: 3px;
@@ -202,7 +202,7 @@ button {
   background: transparent;
   border: 0;
   border-radius: 5px;
-  color: #a9bbb1;
+  color: #a9b2bb;
   font-size: 10px;
   font-weight: 600;
   min-height: 27px;
@@ -210,44 +210,44 @@ button {
 }
 
 .language-switch button.active {
-  background: #b7efce;
-  color: #183329;
+  background: #b7d3ef;
+  color: #182633;
 }
 
 .language-switch button:focus-visible {
-  outline: 2px solid #b7efce;
+  outline: 2px solid #b7d3ef;
   outline-offset: 2px;
 }
 
 .topbar-language-switch {
-  background: #f3f6f3;
-  border-color: #e4ebe5;
+  background: #f3f4f6;
+  border-color: #e4e8eb;
   display: inline-flex;
 }
 
 .topbar-language-switch button {
-  color: #738078;
+  color: #737a80;
 }
 
 .topbar-language-switch button.active {
-  background: #2f6848;
+  background: #2f4c68;
   color: #fff;
 }
 
 .topbar-language-switch button:focus-visible {
-  outline-color: #2f6848;
+  outline-color: #2f4c68;
 }
 
 .sidebar-profile {
   align-items: center;
-  border-top: 1px solid #304038;
+  border-top: 1px solid #303840;
   display: flex;
   gap: 10px;
   padding: 17px 2px 0;
 }
 
 .avatar {
-  background: #efe5d2;
+  background: #dceaf8;
   border-radius: 50%;
   font-size: 15px;
   height: 36px;
@@ -255,20 +255,20 @@ button {
 }
 
 .sidebar-profile strong {
-  color: #f0f4f1;
+  color: #f0f2f4;
   font-size: 11px;
   font-weight: 600;
 }
 
 .sidebar-profile span {
-  color: #8ea095;
+  color: #8e97a0;
   font-size: 10px;
   margin-top: 4px;
 }
 
 .sidebar-profile .profile-dot {
-  background: #86d6a5;
-  border: 2px solid #16231f;
+  background: #86aed6;
+  border: 2px solid #161d23;
   border-radius: 50%;
   height: 10px;
   margin: 0 0 0 auto;
@@ -290,7 +290,7 @@ button {
 .topbar {
   align-items: center;
   background: rgba(255, 255, 255, .88);
-  border-bottom: 1px solid #e9eee9;
+  border-bottom: 1px solid #e9ecee;
   display: flex;
   height: 66px;
   justify-content: space-between;
@@ -304,13 +304,13 @@ button {
 }
 
 .breadcrumb {
-  color: #87918a;
+  color: #878c91;
   font-size: 11px;
   gap: 9px;
 }
 
 .breadcrumb strong {
-  color: #36443b;
+  color: #363d44;
   font-weight: 600;
 }
 
@@ -319,7 +319,7 @@ button {
 }
 
 .today-date {
-  color: #7d8981;
+  color: #7d8389;
   font-size: 11px;
 }
 
@@ -328,6 +328,76 @@ button {
   font-size: 14px;
   height: 34px;
   width: 34px;
+}
+
+.user-menu-container {
+  position: relative;
+}
+
+.user-menu-trigger {
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.user-menu-trigger:hover,
+.user-menu-trigger[aria-expanded="true"] {
+  background: #d0e3f5;
+}
+
+.user-menu {
+  background: #fff;
+  border: 1px solid #e6e9ec;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(28, 37, 46, .16);
+  min-width: 220px;
+  overflow: hidden;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 20;
+}
+
+.user-menu-heading {
+  border-bottom: 1px solid #edeff1;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+}
+
+.user-menu-heading strong {
+  color: #353c43;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-menu-heading span {
+  color: #878c91;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-menu > button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: #474f57;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 11px;
+  gap: 9px;
+  padding: 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.user-menu > button:hover {
+  background: #f2f4f7;
 }
 
 .page-content {
@@ -345,7 +415,7 @@ button {
 }
 
 .eyebrow {
-  color: #6a9c7d;
+  color: #6a839c;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: .11em;
@@ -354,7 +424,7 @@ button {
 }
 
 .page-heading h1 {
-  color: #24352b;
+  color: #242d35;
   font-size: clamp(24px, 2.5vw, 29px);
   font-weight: 720;
   letter-spacing: -.045em;
@@ -363,7 +433,7 @@ button {
 }
 
 .page-heading p {
-  color: #818d85;
+  color: #81878d;
   font-size: 12px;
   margin: 7px 0 0;
 }
@@ -388,12 +458,12 @@ button {
 }
 
 .button-primary {
-  background: #284f3b;
+  background: #283c4f;
   color: #fff;
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #1f412f;
+  background: #1f3041;
 }
 
 .button-primary:disabled {
@@ -403,22 +473,22 @@ button {
 
 .button-outline {
   background: #fff;
-  border-color: #dce5de;
-  color: #365341;
+  border-color: #dce1e5;
+  color: #364553;
 }
 
 .button-outline:hover {
-  background: #f3f8f4;
-  border-color: #b7d1bf;
+  background: #f3f5f8;
+  border-color: #b7c4d1;
 }
 
 .button-quiet {
-  background: #f4f6f4;
-  color: #536058;
+  background: #f4f5f6;
+  color: #535a60;
 }
 
 .button-quiet:hover {
-  background: #e9eeea;
+  background: #e9ecee;
 }
 
 .stats-grid {
@@ -430,7 +500,7 @@ button {
 
 .stat-card {
   background: #fff;
-  border: 1px solid #e7ece7;
+  border: 1px solid #e7eaec;
   border-radius: 12px;
   min-height: 155px;
   overflow: hidden;
@@ -449,28 +519,28 @@ button {
 }
 
 .stat-icon.mint {
-  background: #e5f5eb;
-  color: #42865c;
+  background: #e5edf5;
+  color: #426486;
 }
 
 .stat-icon.lavender {
-  background: #eeebf9;
-  color: #7866a7;
+  background: #e6f0fb;
+  color: #4f82b4;
 }
 
 .stat-icon.peach {
-  background: #f9eee5;
-  color: #b87b4c;
+  background: #e6f0fb;
+  color: #4f82b4;
 }
 
 .stat-label {
-  color: #818c84;
+  color: #81878c;
   font-size: 11px;
   margin-bottom: 5px;
 }
 
 .stat-value {
-  color: #263a2d;
+  color: #26303a;
   font-size: clamp(20px, 2.3vw, 25px);
   font-weight: 730;
   letter-spacing: -.045em;
@@ -480,7 +550,7 @@ button {
 }
 
 .stat-note {
-  color: #9aa39d;
+  color: #9a9fa3;
   font-size: 10px;
   margin-top: 5px;
   position: relative;
@@ -488,7 +558,7 @@ button {
 }
 
 .stat-decoration {
-  background: #f5faf6;
+  background: #f5f8fa;
   border-radius: 50%;
   height: 94px;
   position: absolute;
@@ -499,7 +569,7 @@ button {
 
 .panel {
   background: #fff;
-  border: 1px solid #e7ece7;
+  border: 1px solid #e7eaec;
   border-radius: 12px;
 }
 
@@ -518,7 +588,7 @@ button {
 
 .panel-heading h2,
 .table-heading h2 {
-  color: #2c3b32;
+  color: #2c343b;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: -.02em;
@@ -526,7 +596,7 @@ button {
 }
 
 .panel-heading p {
-  color: #929b95;
+  color: #92969b;
   font-size: 10px;
   margin: 5px 0 0;
 }
@@ -540,9 +610,9 @@ button {
 
 .count-pill {
   align-items: center;
-  background: #f0f3f0;
+  background: #f0f2f3;
   border-radius: 30px;
-  color: #647168;
+  color: #646a71;
   display: inline-flex;
   font-size: 10px;
   font-weight: 600;
@@ -558,15 +628,15 @@ button {
 }
 
 .count-pill.success {
-  background: #e7f5eb;
-  color: #4a8059;
+  background: #e7eef5;
+  color: #4a6580;
 }
 
 .text-button {
   align-items: center;
   background: transparent;
   border: 0;
-  color: #4d8060;
+  color: #4d6780;
   display: inline-flex;
   font-size: 10px;
   font-weight: 650;
@@ -576,7 +646,7 @@ button {
 }
 
 .text-button:hover {
-  color: #274c36;
+  color: #273a4c;
 }
 
 .table-scroll {
@@ -592,11 +662,11 @@ table {
 }
 
 thead {
-  background: #f8faf8;
+  background: #f8f9fa;
 }
 
 th {
-  color: #89958c;
+  color: #898f95;
   font-size: 10px;
   font-weight: 600;
   padding: 11px 20px;
@@ -604,15 +674,15 @@ th {
 }
 
 td {
-  border-top: 1px solid #eff2ef;
-  color: #4c5950;
+  border-top: 1px solid #eff1f2;
+  color: #4c5259;
   font-size: 11px;
   padding: 12px 20px;
   white-space: nowrap;
 }
 
 tbody tr:hover {
-  background: #fbfcfb;
+  background: #fbfcfc;
 }
 
 .align-right {
@@ -621,13 +691,13 @@ tbody tr:hover {
 
 .product-code,
 .bill-id {
-  color: #68786c;
+  color: #687078;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
 
 .bill-id {
-  color: #49765a;
+  color: #496076;
   font-weight: 650;
 }
 
@@ -638,16 +708,16 @@ tbody tr:hover {
 }
 
 .product-name-cell strong {
-  color: #34443a;
+  color: #343c44;
   font-size: 11px;
   font-weight: 600;
 }
 
 .product-thumb {
   align-items: center;
-  background: #f0f5f1;
+  background: #f0f3f5;
   border-radius: 8px;
-  color: #6a9276;
+  color: #6a7e92;
   display: inline-flex;
   flex: 0 0 auto;
   height: 32px;
@@ -656,7 +726,7 @@ tbody tr:hover {
 }
 
 .price-cell {
-  color: #34443a;
+  color: #343c44;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -684,8 +754,8 @@ tbody tr:hover {
 }
 
 .stock-badge.in-stock {
-  background: #edf7f0;
-  color: #558368;
+  background: #edf2f7;
+  color: #556c83;
 }
 
 .icon-button {
@@ -693,7 +763,7 @@ tbody tr:hover {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
-  color: #6e8074;
+  color: #6e7780;
   display: inline-flex;
   height: 31px;
   justify-content: center;
@@ -701,21 +771,21 @@ tbody tr:hover {
 }
 
 .icon-button:hover {
-  background: #f1f6f2;
-  border-color: #e5ece6;
-  color: #315a3f;
+  background: #f1f3f6;
+  border-color: #e5e9ec;
+  color: #31465a;
 }
 
 .table-footer {
-  border-top: 1px solid #eff2ef;
-  color: #9aa39d;
+  border-top: 1px solid #eff1f2;
+  color: #9a9fa3;
   font-size: 10px;
   padding: 12px 20px;
 }
 
 .empty-state {
   align-items: center;
-  color: #8c9890;
+  color: #8c9298;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -726,7 +796,7 @@ tbody tr:hover {
 }
 
 .empty-state strong {
-  color: #536258;
+  color: #535b62;
   font-size: 12px;
   margin-top: 4px;
 }
@@ -737,9 +807,9 @@ tbody tr:hover {
 
 .empty-icon {
   align-items: center;
-  background: #f1f6f2;
+  background: #f1f3f6;
   border-radius: 50%;
-  color: #759b80;
+  color: #75889b;
   display: flex;
   height: 42px;
   justify-content: center;
@@ -764,10 +834,10 @@ tbody tr:hover {
 
 .search-box {
   align-items: center;
-  background: #fbfcfb;
-  border: 1px solid #e5ebe6;
+  background: #fbfcfc;
+  border: 1px solid #e5e8eb;
   border-radius: 8px;
-  color: #8a978e;
+  color: #8a9197;
   display: flex;
   gap: 8px;
   height: 37px;
@@ -776,14 +846,14 @@ tbody tr:hover {
 }
 
 .search-box:focus-within {
-  border-color: #9fbea9;
-  box-shadow: 0 0 0 3px #e9f4ec;
+  border-color: #9fafbe;
+  box-shadow: 0 0 0 3px #e9eff4;
 }
 
 .search-box input {
   background: transparent;
   border: 0;
-  color: #36453c;
+  color: #363d45;
   font-size: 10px;
   min-width: 0;
   outline: 0;
@@ -791,7 +861,7 @@ tbody tr:hover {
 }
 
 .search-box input::placeholder {
-  color: #a3aca6;
+  color: #a3a8ac;
 }
 
 .table-heading h2 {
@@ -800,7 +870,7 @@ tbody tr:hover {
 
 .history-caption {
   align-items: center;
-  color: #929d95;
+  color: #92989d;
   display: flex;
   font-size: 10px;
   gap: 7px;
@@ -810,7 +880,7 @@ tbody tr:hover {
   align-items: center;
   background: none;
   border: 0;
-  color: #4e8060;
+  color: #4e6780;
   display: inline-flex;
   font-size: 10px;
   font-weight: 650;
@@ -819,11 +889,11 @@ tbody tr:hover {
 }
 
 .detail-button:hover {
-  color: #244b34;
+  color: #24384b;
 }
 
 .muted-cell {
-  color: #89948c;
+  color: #898f94;
   font-size: 10px;
 }
 
@@ -844,14 +914,14 @@ tbody tr:hover {
 }
 
 .sale-picker {
-  background: #f8faf8;
-  border-bottom: 1px solid #edf1ed;
-  border-top: 1px solid #edf1ed;
+  background: #f8f9fa;
+  border-bottom: 1px solid #edeff1;
+  border-top: 1px solid #edeff1;
   padding: 17px 20px 19px;
 }
 
 .field-label {
-  color: #69776e;
+  color: #697077;
   display: block;
   font-size: 10px;
   font-weight: 650;
@@ -861,9 +931,9 @@ tbody tr:hover {
 .sale-picker select,
 .product-form input {
   background: white;
-  border: 1px solid #dfe7e0;
+  border: 1px solid #dfe3e7;
   border-radius: 7px;
-  color: #3a493f;
+  color: #3a4249;
   font-size: 11px;
   height: 39px;
   outline: 0;
@@ -873,8 +943,8 @@ tbody tr:hover {
 
 .sale-picker select:focus,
 .product-form input:focus {
-  border-color: #91b79d;
-  box-shadow: 0 0 0 3px #e9f4ec;
+  border-color: #91a4b7;
+  box-shadow: 0 0 0 3px #e9eff4;
 }
 
 .quantity-row {
@@ -890,9 +960,9 @@ tbody tr:hover {
 
 .quantity-row input {
   background: white;
-  border: 1px solid #dfe7e0;
+  border: 1px solid #dfe3e7;
   border-radius: 7px;
-  color: #3a493f;
+  color: #3a4249;
   font-size: 11px;
   height: 34px;
   outline: 0;
@@ -901,8 +971,8 @@ tbody tr:hover {
 }
 
 .quantity-row input:focus {
-  border-color: #91b79d;
-  box-shadow: 0 0 0 3px #e9f4ec;
+  border-color: #91a4b7;
+  box-shadow: 0 0 0 3px #e9eff4;
 }
 
 .add-to-cart {
@@ -918,7 +988,7 @@ tbody tr:hover {
   align-items: center;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #eff2ef;
+  border-bottom: 1px solid #eff1f2;
   display: flex;
   gap: 10px;
   padding: 11px 0;
@@ -932,8 +1002,8 @@ tbody tr:hover {
 
 .available-product:hover .product-thumb,
 .available-product.selected .product-thumb {
-  background: #e4f2e8;
-  color: #427352;
+  background: #e4ebf2;
+  color: #425b73;
 }
 
 .available-product-info {
@@ -945,7 +1015,7 @@ tbody tr:hover {
 }
 
 .available-product-info strong {
-  color: #3b4b40;
+  color: #3b434b;
   font-size: 10px;
   font-weight: 650;
   overflow: hidden;
@@ -953,12 +1023,12 @@ tbody tr:hover {
 }
 
 .available-product-info small {
-  color: #9aa39d;
+  color: #9a9fa3;
   font-size: 9px;
 }
 
 .available-price {
-  color: #405b48;
+  color: #404e5b;
   font-size: 10px;
   white-space: nowrap;
 }
@@ -970,9 +1040,9 @@ tbody tr:hover {
 
 .cart-icon {
   align-items: center;
-  background: #edf5ef;
+  background: #edf1f5;
   border-radius: 8px;
-  color: #578064;
+  color: #576c80;
   display: inline-flex;
   height: 34px;
   justify-content: center;
@@ -980,8 +1050,8 @@ tbody tr:hover {
 }
 
 .cart-items {
-  border-bottom: 1px solid #edf1ed;
-  border-top: 1px solid #edf1ed;
+  border-bottom: 1px solid #edeff1;
+  border-top: 1px solid #edeff1;
   max-height: 320px;
   overflow: auto;
   padding: 0 17px;
@@ -989,7 +1059,7 @@ tbody tr:hover {
 
 .cart-item {
   align-items: center;
-  border-bottom: 1px solid #eff2ef;
+  border-bottom: 1px solid #eff1f2;
   display: flex;
   gap: 9px;
   padding: 12px 0;
@@ -1008,7 +1078,7 @@ tbody tr:hover {
 }
 
 .cart-item-main strong {
-  color: #3e4c43;
+  color: #3e454c;
   font-size: 10px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1016,12 +1086,12 @@ tbody tr:hover {
 }
 
 .cart-item-main small {
-  color: #929d95;
+  color: #92989d;
   font-size: 9px;
 }
 
 .cart-item-total {
-  color: #3f5b48;
+  color: #3f4d5b;
   font-size: 10px;
   white-space: nowrap;
 }
@@ -1031,7 +1101,7 @@ tbody tr:hover {
   background: transparent;
   border: 0;
   border-radius: 5px;
-  color: #a3ada6;
+  color: #a3a8ad;
   display: flex;
   height: 25px;
   justify-content: center;
@@ -1050,8 +1120,8 @@ tbody tr:hover {
 
 .cart-empty {
   align-items: center;
-  border-bottom: 1px solid #edf1ed;
-  color: #99a39b;
+  border-bottom: 1px solid #edeff1;
+  color: #999ea3;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1062,9 +1132,9 @@ tbody tr:hover {
 
 .cart-empty-icon {
   align-items: center;
-  background: #f1f6f2;
+  background: #f1f3f6;
   border-radius: 50%;
-  color: #829c89;
+  color: #828f9c;
   display: flex;
   height: 47px;
   justify-content: center;
@@ -1073,7 +1143,7 @@ tbody tr:hover {
 }
 
 .cart-empty strong {
-  color: #5c6a60;
+  color: #5c636a;
   font-size: 11px;
 }
 
@@ -1088,7 +1158,7 @@ tbody tr:hover {
 .cart-total-row,
 .detail-total {
   align-items: center;
-  color: #67756b;
+  color: #676e75;
   display: flex;
   font-size: 11px;
   justify-content: space-between;
@@ -1097,7 +1167,7 @@ tbody tr:hover {
 
 .cart-total-row strong,
 .detail-total strong {
-  color: #263c2e;
+  color: #26313c;
   font-size: 17px;
   font-weight: 730;
   letter-spacing: -.03em;
@@ -1109,7 +1179,7 @@ tbody tr:hover {
 }
 
 .cart-hint {
-  color: #a0aaa3;
+  color: #a0a5aa;
   display: block;
   font-size: 9px;
   line-height: 1.6;
@@ -1123,7 +1193,7 @@ tbody tr:hover {
 
 .modal-backdrop {
   align-items: center;
-  background: rgba(19, 32, 25, .48);
+  background: rgba(19, 26, 32, .48);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -1136,7 +1206,7 @@ tbody tr:hover {
 .modal-card {
   background: #fff;
   border-radius: 14px;
-  box-shadow: 0 20px 70px rgba(13, 30, 20, .22);
+  box-shadow: 0 20px 70px rgba(13, 22, 30, .22);
   max-width: 480px;
   padding: 23px;
   width: 100%;
@@ -1144,7 +1214,7 @@ tbody tr:hover {
 
 .modal-heading {
   align-items: center;
-  border-bottom: 1px solid #edf1ed;
+  border-bottom: 1px solid #edeff1;
   display: flex;
   gap: 12px;
   padding-bottom: 17px;
@@ -1152,9 +1222,9 @@ tbody tr:hover {
 
 .modal-icon {
   align-items: center;
-  background: #eaf5ed;
+  background: #eaf0f5;
   border-radius: 10px;
-  color: #548064;
+  color: #546a80;
   display: flex;
   flex: 0 0 auto;
   height: 39px;
@@ -1163,13 +1233,13 @@ tbody tr:hover {
 }
 
 .modal-heading h2 {
-  color: #2f4035;
+  color: #2f3840;
   font-size: 15px;
   margin: 0;
 }
 
 .modal-heading p {
-  color: #939d96;
+  color: #93989d;
   font-size: 10px;
   margin: 5px 0 0;
 }
@@ -1185,7 +1255,7 @@ tbody tr:hover {
 }
 
 .product-form label > span {
-  color: #59685e;
+  color: #596168;
   display: block;
   font-size: 10px;
   font-weight: 650;
@@ -1197,7 +1267,7 @@ tbody tr:hover {
 }
 
 .product-form input::placeholder {
-  color: #b0b9b2;
+  color: #b0b4b9;
 }
 
 .form-grid {
@@ -1226,14 +1296,14 @@ tbody tr:hover {
 }
 
 .success-icon {
-  background: #e9f5ed;
+  background: #e9eff5;
 }
 
 .sale-detail-meta {
   align-items: center;
-  background: #f7faf7;
+  background: #f7f9fa;
   border-radius: 8px;
-  color: #87938a;
+  color: #878d93;
   display: flex;
   font-size: 10px;
   justify-content: space-between;
@@ -1242,7 +1312,7 @@ tbody tr:hover {
 }
 
 .sale-detail-meta strong {
-  color: #526257;
+  color: #525a62;
   font-weight: 600;
 }
 
@@ -1253,7 +1323,7 @@ tbody tr:hover {
 
 .detail-item {
   align-items: center;
-  border-bottom: 1px solid #eff2ef;
+  border-bottom: 1px solid #eff1f2;
   display: flex;
   justify-content: space-between;
   padding: 13px 3px;
@@ -1266,17 +1336,17 @@ tbody tr:hover {
 }
 
 .detail-item strong {
-  color: #405047;
+  color: #404850;
   font-size: 11px;
 }
 
 .detail-item span {
-  color: #99a39c;
+  color: #999ea3;
   font-size: 9px;
 }
 
 .detail-total {
-  border-top: 1px solid #edf1ed;
+  border-top: 1px solid #edeff1;
   margin: 0;
   padding: 17px 3px 14px;
 }
@@ -1287,10 +1357,10 @@ tbody tr:hover {
 
 .toast {
   align-items: center;
-  background: #20392b;
+  background: #202d39;
   border-radius: 9px;
   bottom: 24px;
-  box-shadow: 0 10px 28px rgba(26, 48, 34, .2);
+  box-shadow: 0 10px 28px rgba(26, 37, 48, .2);
   color: white;
   display: flex;
   font-size: 11px;
@@ -1305,9 +1375,9 @@ tbody tr:hover {
 
 .toast-check {
   align-items: center;
-  background: #b7efce;
+  background: #b7d3ef;
   border-radius: 50%;
-  color: #244832;
+  color: #243648;
   display: flex;
   flex: 0 0 auto;
   font-size: 11px;
@@ -1330,7 +1400,7 @@ tbody tr:hover {
   align-items: center;
   background: transparent;
   border: 0;
-  color: #c6d6cb;
+  color: #c6ced6;
   display: flex;
   margin-left: 5px;
   padding: 2px;
@@ -1350,9 +1420,9 @@ tbody tr:hover {
 .sidebar-logout {
   align-items: center;
   background: transparent;
-  border: 1px solid #304038;
+  border: 1px solid #303840;
   border-radius: 8px;
-  color: #b7c5bd;
+  color: #b7bec5;
   display: flex;
   font-size: 11px;
   gap: 9px;
@@ -1364,7 +1434,7 @@ tbody tr:hover {
 }
 
 .sidebar-logout:hover {
-  background: #2a3932;
+  background: #2a3239;
   color: #fff;
 }
 
@@ -1389,9 +1459,9 @@ tbody tr:hover {
 .database-error {
   align-items: center;
   background: #fff;
-  border: 1px solid #e7ece7;
+  border: 1px solid #e7eaec;
   border-radius: 12px;
-  color: #728078;
+  color: #727980;
   display: flex;
   font-size: 12px;
   gap: 11px;
@@ -1403,9 +1473,9 @@ tbody tr:hover {
 
 .loading-spinner {
   animation: spinner-rotate .8s linear infinite;
-  border: 2px solid #dfece2;
+  border: 2px solid #dfe6ec;
   border-radius: 50%;
-  border-top-color: #4a805a;
+  border-top-color: #4a6580;
   height: 18px;
   width: 18px;
 }
@@ -1421,13 +1491,13 @@ tbody tr:hover {
 }
 
 .database-error h1 {
-  color: #34443a;
+  color: #343c44;
   font-size: 18px;
   margin: 4px 0 0;
 }
 
 .database-error p {
-  color: #8a958d;
+  color: #8a9095;
   font-size: 11px;
   line-height: 1.7;
   margin: 0 0 6px;
@@ -1438,8 +1508,8 @@ tbody tr:hover {
 .centered-state {
   align-items: center;
   background:
-    radial-gradient(circle at 15% 15%, rgba(183, 239, 206, .38), transparent 28%),
-    #f5f7f5;
+    radial-gradient(circle at 15% 15%, rgba(183, 211, 239, .38), transparent 28%),
+    #f5f6f7;
   display: flex;
   justify-content: center;
   min-height: 100vh;
@@ -1449,9 +1519,9 @@ tbody tr:hover {
 .auth-screen {
   align-items: center;
   background:
-    radial-gradient(circle at 8% 15%, rgba(183, 239, 206, .45), transparent 26%),
-    radial-gradient(circle at 91% 87%, rgba(223, 233, 217, .8), transparent 28%),
-    #f5f7f5;
+    radial-gradient(circle at 8% 15%, rgba(183, 211, 239, .45), transparent 26%),
+    radial-gradient(circle at 91% 87%, rgba(217, 225, 233, .8), transparent 28%),
+    #f5f6f7;
   display: flex;
   justify-content: center;
   min-height: 100vh;
@@ -1461,7 +1531,7 @@ tbody tr:hover {
 }
 
 .auth-decoration {
-  border: 1px solid rgba(112, 160, 123, .14);
+  border: 1px solid rgba(112, 136, 160, .14);
   border-radius: 50%;
   height: 400px;
   pointer-events: none;
@@ -1484,9 +1554,9 @@ tbody tr:hover {
 .auth-card,
 .setup-card {
   background: rgba(255, 255, 255, .96);
-  border: 1px solid #e6ece7;
+  border: 1px solid #e6e9ec;
   border-radius: 16px;
-  box-shadow: 0 22px 65px rgba(32, 58, 40, .09);
+  box-shadow: 0 22px 65px rgba(32, 45, 58, .09);
   max-width: 440px;
   padding: 34px;
   position: relative;
@@ -1503,9 +1573,9 @@ tbody tr:hover {
 
 .auth-brand-mark {
   align-items: center;
-  background: #b7efce;
+  background: #b7d3ef;
   border-radius: 11px;
-  color: #183329;
+  color: #182633;
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 19px;
@@ -1521,12 +1591,12 @@ tbody tr:hover {
 }
 
 .auth-brand strong {
-  color: #263b2d;
+  color: #26313b;
   font-size: 14px;
 }
 
 .auth-brand small {
-  color: #89968d;
+  color: #899096;
   font-size: 10px;
   margin-top: 3px;
 }
@@ -1538,7 +1608,7 @@ tbody tr:hover {
 
 .auth-card h1,
 .setup-card h1 {
-  color: #26392d;
+  color: #263039;
   font-size: 25px;
   letter-spacing: -.04em;
   margin: 0;
@@ -1546,7 +1616,7 @@ tbody tr:hover {
 
 .auth-description,
 .setup-card p {
-  color: #89958d;
+  color: #898f95;
   font-size: 11px;
   line-height: 1.7;
   margin: 8px 0 0;
@@ -1559,7 +1629,7 @@ tbody tr:hover {
 }
 
 .auth-form label > span {
-  color: #536258;
+  color: #535b62;
   display: block;
   font-size: 10px;
   font-weight: 650;
@@ -1567,10 +1637,10 @@ tbody tr:hover {
 }
 
 .auth-form input {
-  background: #fcfdfc;
-  border: 1px solid #dfe7e0;
+  background: #fcfdfd;
+  border: 1px solid #dfe3e7;
   border-radius: 8px;
-  color: #34443a;
+  color: #343c44;
   font-size: 12px;
   height: 43px;
   outline: 0;
@@ -1579,12 +1649,12 @@ tbody tr:hover {
 }
 
 .auth-form input:focus {
-  border-color: #91b79d;
-  box-shadow: 0 0 0 3px #e9f4ec;
+  border-color: #91a4b7;
+  box-shadow: 0 0 0 3px #e9eff4;
 }
 
 .auth-form input::placeholder {
-  color: #acb6ae;
+  color: #acb1b6;
 }
 
 .auth-submit {
@@ -1607,13 +1677,13 @@ tbody tr:hover {
 }
 
 .auth-message {
-  background: #edf7f0;
-  color: #4e805e;
+  background: #edf2f7;
+  color: #4e6780;
 }
 
 .auth-switch {
   align-items: center;
-  color: #89958d;
+  color: #898f95;
   display: flex;
   font-size: 10px;
   gap: 5px;
@@ -1624,20 +1694,20 @@ tbody tr:hover {
 .auth-switch button {
   background: none;
   border: 0;
-  color: #4a805a;
+  color: #4a6580;
   font-size: 10px;
   font-weight: 700;
   padding: 3px;
 }
 
 .auth-switch button:hover {
-  color: #284f3b;
+  color: #283c4f;
   text-decoration: underline;
 }
 
 .auth-security {
-  border-top: 1px solid #edf1ed;
-  color: #9aa49c;
+  border-top: 1px solid #edeff1;
+  color: #9a9fa4;
   font-size: 9px;
   margin-top: 21px;
   padding-top: 15px;
@@ -1645,28 +1715,28 @@ tbody tr:hover {
 }
 
 .auth-security span {
-  color: #73ad81;
+  color: #7390ad;
   font-size: 8px;
   margin-right: 4px;
 }
 
 .auth-language-switch {
-  background: #f3f6f3;
-  border-color: #e4ebe5;
+  background: #f3f4f6;
+  border-color: #e4e8eb;
   margin-top: 16px;
 }
 
 .auth-language-switch button {
-  color: #738078;
+  color: #737a80;
 }
 
 .auth-language-switch button.active {
-  background: #2f6848;
+  background: #2f4c68;
   color: #fff;
 }
 
 .auth-language-switch button:focus-visible {
-  outline-color: #2f6848;
+  outline-color: #2f4c68;
 }
 
 .setup-card {
@@ -1678,9 +1748,9 @@ tbody tr:hover {
 }
 
 .setup-card pre {
-  background: #1d2c23;
+  background: #1d252c;
   border-radius: 8px;
-  color: #c9efd3;
+  color: #c9dcef;
   font-size: 11px;
   line-height: 1.8;
   margin: 17px 0;
@@ -1689,9 +1759,9 @@ tbody tr:hover {
 }
 
 .setup-card code {
-  background: #edf3ee;
+  background: #edf0f3;
   border-radius: 4px;
-  color: #477153;
+  color: #475c71;
   font-size: .92em;
   padding: 2px 4px;
 }

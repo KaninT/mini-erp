@@ -146,6 +146,63 @@ function SaleDialog({ sale, onClose }) {
   )
 }
 
+function ProfileDialog({ user, saving, onClose, onSave }) {
+  const { t } = useLanguage()
+  const [name, setName] = useState(user.user_metadata?.display_name || '')
+  const [error, setError] = useState('')
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const displayName = name.trim()
+    if (!displayName) {
+      setError(t('กรุณากรอกชื่อที่แสดง'))
+      return
+    }
+    const saveError = await onSave(displayName)
+    if (saveError) setError(`${t('บันทึกข้อมูลไม่สำเร็จ')}: ${saveError}`)
+  }
+
+  return (
+    <Modal onClose={onClose} labelledBy="profile-dialog-title">
+      <div className="modal-heading">
+        <span className="modal-icon"><Icon name="user" /></span>
+        <div>
+          <h2 id="profile-dialog-title">{t('ข้อมูลผู้ใช้')}</h2>
+          <p>{t('จัดการข้อมูลบัญชีของคุณ')}</p>
+        </div>
+        <button className="icon-button modal-close" aria-label={t('ปิดหน้าต่าง')} onClick={onClose}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <form className="product-form" onSubmit={handleSubmit}>
+        <label>
+          <span>{t('อีเมล')}</span>
+          <input type="email" value={user.email || ''} readOnly />
+        </label>
+        <label>
+          <span>{t('ชื่อที่แสดง')}</span>
+          <input
+            autoFocus
+            autoComplete="name"
+            maxLength="80"
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={t('ระบุชื่อที่ต้องการแสดง')}
+          />
+        </label>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <div className="modal-actions">
+          <button type="button" className="button button-quiet" onClick={onClose}>{t('ยกเลิก')}</button>
+          <button type="submit" className="button button-primary" disabled={saving}>
+            {saving ? t('กำลังบันทึก...') : t('บันทึกข้อมูล')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 function Modal({ children, onClose, labelledBy }) {
   useEffect(() => {
     function handleKeyDown(event) {
@@ -169,4 +226,4 @@ function Modal({ children, onClose, labelledBy }) {
   )
 }
 
-export { ProductDialog, SaleDialog }
+export { ProductDialog, ProfileDialog, SaleDialog }

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import '../../App.css'
 import Icon from '../ui/Icon'
-import { ProductDialog, SaleDialog } from '../ui/Dialogs'
+import { ProductDialog, ProfileDialog, SaleDialog } from '../ui/Dialogs'
 import LanguageSwitch from '../ui/LanguageSwitch'
 import Sidebar from './Sidebar'
 import { useAuth } from '../../context/useAuth'
@@ -10,7 +10,7 @@ import { useLanguage } from '../../context/useLanguage'
 import { createSale, deleteProduct, insertProduct, loadStore, updateProduct } from '../../lib/store'
 
 export default function StoreLayout() {
-  const { user, logout } = useAuth()
+  const { user, logout, updateProfile } = useAuth()
   const { language, t } = useLanguage()
   const location = useLocation()
   const navigate = useNavigate()
@@ -28,10 +28,25 @@ export default function StoreLayout() {
   const [notice, setNotice] = useState('')
   const [noticeTone, setNoticeTone] = useState('success')
   const [sidebarHidden, setSidebarHidden] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false)
+  const [profileSaving, setProfileSaving] = useState(false)
+  const userMenuRef = useRef(null)
   const page = location.pathname.slice(1)
 
   function setPage(nextPage) {
     navigate(`/${nextPage}`)
+  }
+
+  async function saveProfile(displayName) {
+    setProfileSaving(true)
+    const error = await updateProfile(displayName)
+    setProfileSaving(false)
+    if (!error) {
+      setProfileDialogOpen(false)
+      showNotice(t('ข้อมูลผู้ใช้ได้รับการบันทึกแล้ว'))
+    }
+    return error
   }
 
   const refreshStore = useCallback(async () => {
@@ -57,6 +72,22 @@ export default function StoreLayout() {
     const timeout = window.setTimeout(() => setNotice(''), 3500)
     return () => window.clearTimeout(timeout)
   }, [notice])
+
+  useEffect(() => {
+    if (!userMenuOpen) return undefined
+    function handlePointerDown(event) {
+      if (!userMenuRef.current?.contains(event.target)) setUserMenuOpen(false)
+    }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setUserMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [userMenuOpen])
 
   function showNotice(message, tone = 'success') {
     setNoticeTone(tone)
@@ -282,8 +313,48 @@ export default function StoreLayout() {
               }).format(new Date())}
             </span>
             <LanguageSwitch className="topbar-language-switch" />
-            <div className="topbar-avatar">
-              <Icon name="user" size={18} />
+            <div className="user-menu-container" ref={userMenuRef}>
+              <button
+                className="topbar-avatar user-menu-trigger"
+                type="button"
+                aria-label={t('เมนูผู้ใช้')}
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
+                onClick={() => setUserMenuOpen((open) => !open)}
+              >
+                <Icon name="user" size={18} />
+              </button>
+              {userMenuOpen && (
+                <div className="user-menu" role="menu">
+                  <div className="user-menu-heading">
+                    <strong>{user.user_metadata?.display_name || user.email}</strong>
+                    <span>{user.email}</span>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setUserMenuOpen(false)
+                      setProfileDialogOpen(true)
+                    }}
+                  >
+                    <Icon name="user" size={16} />
+                    {t('ข้อมูลผู้ใช้')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={async () => {
+                      setUserMenuOpen(false)
+                      const error = await logout()
+                      if (error) showNotice(`${t('ออกจากระบบไม่สำเร็จ')}: ${error}`, 'error')
+                    }}
+                  >
+                    <Icon name="logout" size={16} />
+                    {t('ออกจากระบบ')}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -330,6 +401,14 @@ export default function StoreLayout() {
       )}
       {selectedSale && (
         <SaleDialog sale={selectedSale} onClose={() => setSelectedSale(null)} />
+      )}
+      {profileDialogOpen && (
+        <ProfileDialog
+          user={user}
+          saving={profileSaving}
+          onClose={() => setProfileDialogOpen(false)}
+          onSave={saveProfile}
+        />
       )}
     </div>
   )

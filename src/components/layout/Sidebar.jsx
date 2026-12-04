@@ -51,7 +51,7 @@ export default function Sidebar({ user, lowStockCount, onLogout, onNavigate, onT
       <div className="sidebar-profile">
         <div className="avatar"><Icon name="user" size={19} /></div>
         <div>
-          <strong>{user.email}</strong>
+          <strong>{user.user_metadata?.display_name || user.email}</strong>
           <span>{t('บัญชีร้านค้า')}</span>
         </div>
         <span className="profile-dot" aria-label={t('ออนไลน์')} />
