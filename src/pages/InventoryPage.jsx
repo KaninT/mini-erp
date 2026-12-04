@@ -1,33 +1,35 @@
 import { useOutletContext } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
 import { PageHeading } from '../components/ui/PageHeading'
-import { currency } from '../lib/formatters'
+import { currencyFormatter, numberFormatter } from '../lib/formatters'
+import { useLanguage } from '../context/useLanguage'
 
 function InventoryContent({ products, search, onSearch, onAdd, onEdit, onDelete, isSaving }) {
+  const { language, t } = useLanguage()
   return (
     <>
       <PageHeading
-        eyebrow="จัดการสินค้า"
-        title="สินค้าและสต็อก"
-        description="จัดการรายการสินค้า ราคา และจำนวนคงเหลือในร้าน"
+        eyebrow={t('จัดการสินค้า')}
+        title={t('สินค้าและสต็อก')}
+        description={t('จัดการรายการสินค้า ราคา และจำนวนคงเหลือในร้าน')}
         action={
           <button className="button button-primary" disabled={isSaving} onClick={onAdd}>
             <Icon name="plus" size={18} />
-            เพิ่มสินค้าใหม่
+            {t('เพิ่มสินค้าใหม่')}
           </button>
         }
       />
       <section className="panel table-panel">
         <div className="table-toolbar">
           <div className="table-heading">
-            <h2>รายการสินค้าทั้งหมด</h2>
-            <span className="count-pill">{products.length} รายการ</span>
+            <h2>{t('รายการสินค้าทั้งหมด')}</h2>
+            <span className="count-pill">{t('{count} รายการ', { count: numberFormatter(language).format(products.length) })}</span>
           </div>
           <label className="search-box">
             <Icon name="search" size={18} />
             <input
               type="search"
-              placeholder="ค้นหาชื่อหรือรหัสสินค้า"
+              placeholder={t('ค้นหาชื่อหรือรหัสสินค้า')}
               value={search}
               onChange={(event) => onSearch(event.target.value)}
             />
@@ -43,8 +45,8 @@ function InventoryContent({ products, search, onSearch, onAdd, onEdit, onDelete,
         ) : (
           <div className="empty-state">
             <span className="empty-icon"><Icon name="search" /></span>
-            <strong>ไม่พบสินค้า</strong>
-            <span>ลองค้นหาด้วยชื่อหรือรหัสสินค้าอื่น</span>
+            <strong>{t('ไม่พบสินค้า')}</strong>
+            <span>{t('ลองค้นหาด้วยชื่อหรือรหัสสินค้าอื่น')}</span>
           </div>
         )}
       </section>
@@ -53,16 +55,19 @@ function InventoryContent({ products, search, onSearch, onAdd, onEdit, onDelete,
 }
 
 export function ProductTable({ products, compact = false, showPrice = true, onEdit, onDelete, isSaving }) {
+  const { language, t } = useLanguage()
+  const currency = currencyFormatter(language)
+  const number = numberFormatter(language)
   return (
     <div className="table-scroll">
       <table>
         <thead>
           <tr>
-            <th>รหัสสินค้า</th>
-            <th>ชื่อสินค้า</th>
-            {showPrice && <th className="align-right">ราคาขาย</th>}
-            <th className="align-right">จำนวนคงเหลือ</th>
-            {(onEdit || onDelete) && <th className="align-right">จัดการ</th>}
+            <th>{t('รหัสสินค้า')}</th>
+            <th>{t('ชื่อสินค้า')}</th>
+            {showPrice && <th className="align-right">{t('ราคาขาย')}</th>}
+            <th className="align-right">{t('จำนวนคงเหลือ')}</th>
+            {(onEdit || onDelete) && <th className="align-right">{t('จัดการ')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -78,7 +83,7 @@ export function ProductTable({ products, compact = false, showPrice = true, onEd
               {showPrice && <td className="align-right price-cell">{currency.format(product.price)}</td>}
               <td className="align-right">
                 <span className={`stock-badge ${product.stock < 5 ? 'low' : 'in-stock'}`}>
-                  <span />{product.stock} ชิ้น
+                  <span />{number.format(product.stock)} {t('ชิ้น')}
                 </span>
               </td>
               {(onEdit || onDelete) && (
@@ -87,8 +92,8 @@ export function ProductTable({ products, compact = false, showPrice = true, onEd
                     {onEdit && (
                       <button
                         className="icon-button"
-                        aria-label={`แก้ไข ${product.name}`}
-                        title="แก้ไขสินค้า"
+                        aria-label={`${t('แก้ไข')} ${product.name}`}
+                        title={t('แก้ไขสินค้า')}
                         disabled={isSaving}
                         onClick={() => onEdit(product)}
                       >
@@ -98,8 +103,8 @@ export function ProductTable({ products, compact = false, showPrice = true, onEd
                     {onDelete && (
                       <button
                         className="icon-button delete-icon-button"
-                        aria-label={`ลบ ${product.name}`}
-                        title="ลบสินค้า"
+                        aria-label={`${t('ลบ')} ${product.name}`}
+                        title={t('ลบสินค้า')}
                         disabled={isSaving}
                         onClick={() => onDelete(product)}
                       >
@@ -115,7 +120,7 @@ export function ProductTable({ products, compact = false, showPrice = true, onEd
       </table>
       {!compact && (
         <div className="table-footer">
-          แสดง {products.length.toLocaleString('th-TH')} รายการ
+          {t('แสดง {count} รายการ', { count: number.format(products.length) })}
         </div>
       )}
     </div>

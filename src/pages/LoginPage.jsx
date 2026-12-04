@@ -3,9 +3,12 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient'
 import { CenteredState } from '../components/ui/PageHeading'
+import { useLanguage } from '../context/useLanguage'
+import LanguageSwitch from '../components/ui/LanguageSwitch'
 
 export default function LoginPage() {
   const { user, error: authError } = useAuth()
+  const { language, t } = useLanguage()
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,17 +22,17 @@ export default function LoginPage() {
     return (
       <CenteredState>
         <section className="setup-card">
-          <span className="auth-brand-mark">ม</span>
-          <div className="eyebrow">ตั้งค่าครั้งแรก</div>
-          <h1>เชื่อมต่อ Supabase</h1>
-          <p>เพิ่ม URL และ anon key ของโปรเจกต์ Supabase ในไฟล์ <code>.env.local</code></p>
+          <span className="auth-brand-mark">{language === 'en' ? 'M' : 'ม'}</span>
+          <div className="eyebrow">{t('ตั้งค่าครั้งแรก')}</div>
+          <h1>{t('เชื่อมต่อ Supabase')}</h1>
+          <p>{t('เพิ่ม URL และ anon key ของโปรเจกต์ Supabase ในไฟล์')} <code>.env.local</code></p>
           <pre>{`VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-key`}</pre>
-          <p>จากนั้นรันสคริปต์ <code>supabase/schema.sql</code> ใน Supabase SQL Editor แล้วเริ่มแอปใหม่</p>
+          <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor แล้วเริ่มแอปใหม่')}</p>
+          <LanguageSwitch className="auth-language-switch" />
         </section>
       </CenteredState>
     )
   }
-
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
@@ -66,23 +69,23 @@ export default function LoginPage() {
       <div className="auth-decoration auth-decoration-two" />
       <section className="auth-card">
         <div className="auth-brand">
-          <span className="auth-brand-mark">ม</span>
+          <span className="auth-brand-mark">{language === 'en' ? 'M' : 'ม'}</span>
           <span>
-            <strong>มินิมาร์ท</strong>
-            <small>ระบบจัดการร้านค้า</small>
+            <strong>{t('มินิมาร์ท')}</strong>
+            <small>{t('ระบบจัดการร้านค้า')}</small>
           </span>
         </div>
-        <div className="eyebrow">{mode === 'login' ? 'ยินดีต้อนรับกลับ' : 'เริ่มต้นใช้งาน'}</div>
-        <h1>{mode === 'login' ? 'เข้าสู่ระบบ' : 'สร้างบัญชีร้านค้า'}</h1>
+        <div className="eyebrow">{t(mode === 'login' ? 'ยินดีต้อนรับกลับ' : 'เริ่มต้นใช้งาน')}</div>
+        <h1>{t(mode === 'login' ? 'เข้าสู่ระบบ' : 'สร้างบัญชีร้านค้า')}</h1>
         <p className="auth-description">
-          {mode === 'login'
+          {t(mode === 'login'
             ? 'เข้าสู่ระบบเพื่อจัดการสินค้าและยอดขายของคุณ'
-            : 'สมัครด้วยอีเมลเพื่อเริ่มจัดการร้านค้าของคุณ'}
+            : 'สมัครด้วยอีเมลเพื่อเริ่มจัดการร้านค้าของคุณ')}
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>
-            <span>อีเมล</span>
+            <span>{t('อีเมล')}</span>
             <input
               autoComplete="email"
               autoFocus
@@ -94,7 +97,7 @@ export default function LoginPage() {
             />
           </label>
           <label>
-            <span>รหัสผ่าน</span>
+            <span>{t('รหัสผ่าน')}</span>
             <input
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               minLength="6"
@@ -102,22 +105,22 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="อย่างน้อย 6 ตัวอักษร"
+              placeholder={t('อย่างน้อย 6 ตัวอักษร')}
             />
           </label>
           {(error || authError) && <div className="auth-error" role="alert">{error || authError}</div>}
-          {message && <div className="auth-message" role="status">{message}</div>}
+          {message && <div className="auth-message" role="status">{t(message)}</div>}
           <button className="button button-primary auth-submit" disabled={isSubmitting}>
             {isSubmitting
-              ? 'กำลังดำเนินการ...'
+              ? t('กำลังดำเนินการ...')
               : mode === 'login'
-                ? 'เข้าสู่ระบบ'
-                : 'สมัครสมาชิก'}
+                ? t('เข้าสู่ระบบ')
+                : t('สมัครสมาชิก')}
           </button>
         </form>
 
         <div className="auth-switch">
-          {mode === 'login' ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?'}
+          {t(mode === 'login' ? 'ยังไม่มีบัญชี?' : 'มีบัญชีอยู่แล้ว?')}
           <button
             onClick={() => {
               setMode(mode === 'login' ? 'signup' : 'login')
@@ -125,12 +128,13 @@ export default function LoginPage() {
               setMessage('')
             }}
           >
-            {mode === 'login' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}
+            {t(mode === 'login' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ')}
           </button>
         </div>
         <div className="auth-security">
-          <span>●</span> ข้อมูลร้านค้าของคุณถูกแยกตามบัญชีผู้ใช้
+          <span>●</span> {t('ข้อมูลร้านค้าของคุณถูกแยกตามบัญชีผู้ใช้')}
         </div>
+        <LanguageSwitch className="auth-language-switch" />
       </section>
     </main>
   )

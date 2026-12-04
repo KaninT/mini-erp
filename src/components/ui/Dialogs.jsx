@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
-import { currency, dateTime } from '../../lib/formatters'
+import { currencyFormatter, dateTimeFormatter } from '../../lib/formatters'
+import { useLanguage } from '../../context/useLanguage'
 
 function ProductDialog({ mode, product, products, saving, onClose, onSave }) {
+  const { t } = useLanguage()
   const [id, setId] = useState(
     product?.id ||
       `P${String(
@@ -19,15 +21,15 @@ function ProductDialog({ mode, product, products, saving, onClose, onSave }) {
     const numericPrice = Number(price)
     const numericStock = Number(stock)
     if (!id.trim() || !name.trim()) {
-      setError('กรุณากรอกรหัสสินค้าและชื่อสินค้า')
+      setError(t('กรุณากรอกรหัสสินค้าและชื่อสินค้า'))
       return
     }
     if (price === '' || !Number.isFinite(numericPrice) || numericPrice < 0) {
-      setError('กรุณากรอกราคาขายเป็นตัวเลขตั้งแต่ 0 ขึ้นไป')
+      setError(t('กรุณากรอกราคาขายเป็นตัวเลขตั้งแต่ 0 ขึ้นไป'))
       return
     }
     if (stock === '' || !Number.isInteger(numericStock) || numericStock < 0) {
-      setError('กรุณากรอกจำนวนคงเหลือเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป')
+      setError(t('กรุณากรอกจำนวนคงเหลือเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป'))
       return
     }
     onSave({
@@ -45,30 +47,30 @@ function ProductDialog({ mode, product, products, saving, onClose, onSave }) {
       <div className="modal-heading">
         <span className="modal-icon"><Icon name={mode === 'edit' ? 'edit' : 'plus'} /></span>
         <div>
-          <h2 id="product-dialog-title">{mode === 'edit' ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่'}</h2>
-          <p>กรอกรายละเอียดสินค้าให้ครบถ้วน</p>
+          <h2 id="product-dialog-title">{t(mode === 'edit' ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่')}</h2>
+          <p>{t('กรอกรายละเอียดสินค้าให้ครบถ้วน')}</p>
         </div>
-        <button className="icon-button modal-close" aria-label="ปิดหน้าต่าง" onClick={onClose}>
+        <button className="icon-button modal-close" aria-label={t('ปิดหน้าต่าง')} onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
       <form className="product-form" onSubmit={handleSubmit}>
         <label>
-          <span>รหัสสินค้า</span>
+          <span>{t('รหัสสินค้า')}</span>
           <input value={id} onChange={(event) => setId(event.target.value)} />
         </label>
         <label>
-          <span>ชื่อสินค้า</span>
+          <span>{t('ชื่อสินค้า')}</span>
           <input
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="เช่น กาแฟคั่วบด"
+            placeholder={t('เช่น กาแฟคั่วบด')}
           />
         </label>
         <div className="form-grid">
           <label>
-            <span>ราคาขาย (บาท)</span>
+            <span>{t('ราคาขาย (บาท)')}</span>
             <input
               type="number"
               min="0"
@@ -79,7 +81,7 @@ function ProductDialog({ mode, product, products, saving, onClose, onSave }) {
             />
           </label>
           <label>
-            <span>จำนวนคงเหลือ (ชิ้น)</span>
+            <span>{t('จำนวนคงเหลือ (ชิ้น)')}</span>
             <input
               type="number"
               min="0"
@@ -92,9 +94,9 @@ function ProductDialog({ mode, product, products, saving, onClose, onSave }) {
         </div>
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="modal-actions">
-          <button type="button" className="button button-quiet" onClick={onClose}>ยกเลิก</button>
+          <button type="button" className="button button-quiet" onClick={onClose}>{t('ยกเลิก')}</button>
           <button type="submit" className="button button-primary" disabled={saving}>
-            {saving ? 'กำลังบันทึก...' : 'บันทึกสินค้า'}
+            {saving ? t('กำลังบันทึก...') : t('บันทึกสินค้า')}
           </button>
         </div>
       </form>
@@ -103,12 +105,15 @@ function ProductDialog({ mode, product, products, saving, onClose, onSave }) {
 }
 
 function SaleDialog({ sale, onClose }) {
+  const { language, t } = useLanguage()
+  const currency = currencyFormatter(language)
+  const dateTime = dateTimeFormatter(language)
   return (
     <Modal onClose={onClose} labelledBy="sale-dialog-title">
       <div className="modal-heading">
         <span className="modal-icon success-icon"><Icon name="receipt" /></span>
         <div>
-          <h2 id="sale-dialog-title">รายละเอียดบิล</h2>
+          <h2 id="sale-dialog-title">{t('รายละเอียดบิล')}</h2>
           <p>{sale.id}</p>
         </div>
         <button className="icon-button modal-close" aria-label="ปิดหน้าต่าง" onClick={onClose}>
@@ -116,7 +121,7 @@ function SaleDialog({ sale, onClose }) {
         </button>
       </div>
       <div className="sale-detail-meta">
-        <span>วันที่ขาย</span>
+        <span>{t('วันที่ขาย')}</span>
         <strong>{dateTime.format(new Date(sale.createdAt))}</strong>
       </div>
       <div className="detail-items">
@@ -131,11 +136,11 @@ function SaleDialog({ sale, onClose }) {
         ))}
       </div>
       <div className="detail-total">
-        <span>ยอดรวมสุทธิ</span>
+        <span>{t('ยอดรวมสุทธิ')}</span>
         <strong>{currency.format(sale.total)}</strong>
       </div>
       <div className="modal-actions">
-        <button className="button button-primary full-button" onClick={onClose}>เรียบร้อย</button>
+        <button className="button button-primary full-button" onClick={onClose}>{t('เรียบร้อย')}</button>
       </div>
     </Modal>
   )

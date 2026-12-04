@@ -1,48 +1,52 @@
 import { useOutletContext } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
 import { PageHeading } from '../components/ui/PageHeading'
-import { currency } from '../lib/formatters'
+import { currencyFormatter, numberFormatter } from '../lib/formatters'
 import { ProductTable } from './InventoryPage'
 import { SalesTable } from './SalesHistoryPage'
+import { useLanguage } from '../context/useLanguage'
 
 function DashboardContent({ products, sales, lowStockProducts, totalRevenue, onNavigate }) {
+  const { language, t } = useLanguage()
+  const currency = currencyFormatter(language)
+  const number = numberFormatter(language)
   const latestSales = sales.slice(0, 5)
 
   return (
     <>
       <PageHeading
-        eyebrow="ภาพรวมร้านค้า"
-        title="สวัสดี, เจ้าของร้าน 👋"
-        description="นี่คือสรุปภาพรวมร้านค้าของคุณในวันนี้"
+        eyebrow={t('ภาพรวมร้านค้า')}
+        title={t('สวัสดี, เจ้าของร้าน 👋')}
+        description={t('นี่คือสรุปภาพรวมร้านค้าของคุณในวันนี้')}
         action={
           <button className="button button-primary" onClick={() => onNavigate('sales')}>
             <Icon name="plus" size={18} />
-            บันทึกการขาย
+            {t('บันทึกการขาย')}
           </button>
         }
       />
 
-      <section className="stats-grid" aria-label="สรุปข้อมูลร้านค้า">
+      <section className="stats-grid" aria-label={t('สรุปข้อมูลร้านค้า')}>
         <StatCard
           icon="sales"
           tone="mint"
-          label="ยอดขายรวม"
+          label={t('ยอดขายรวม')}
           value={currency.format(totalRevenue)}
-          note={`จากบิลขายทั้งหมด ${sales.length} รายการ`}
+          note={t('จากบิลขายทั้งหมด {count} รายการ', { count: number.format(sales.length) })}
         />
         <StatCard
           icon="receipt"
           tone="lavender"
-          label="จำนวนรายการขาย"
-          value={sales.length.toLocaleString('th-TH')}
-          note="บิลขายที่บันทึกไว้ทั้งหมด"
+          label={t('จำนวนรายการขาย')}
+          value={number.format(sales.length)}
+          note={t('บิลขายที่บันทึกไว้ทั้งหมด')}
         />
         <StatCard
           icon="box"
           tone="peach"
-          label="สินค้าทั้งหมด"
-          value={products.length.toLocaleString('th-TH')}
-          note={`ต้องเติมสต็อก ${lowStockProducts.length} รายการ`}
+          label={t('สินค้าทั้งหมด')}
+          value={number.format(products.length)}
+          note={t('ต้องเติมสต็อก {count} รายการ', { count: number.format(lowStockProducts.length) })}
         />
       </section>
 
@@ -50,15 +54,15 @@ function DashboardContent({ products, sales, lowStockProducts, totalRevenue, onN
         <div className="panel-heading">
           <div>
             <div className="panel-title-row">
-              <h2>สินค้าใกล้หมด</h2>
+              <h2>{t('สินค้าใกล้หมด')}</h2>
               <span className={`count-pill ${lowStockProducts.length ? 'warning' : 'success'}`}>
-                {lowStockProducts.length} รายการ
+                {t('{count} รายการ', { count: number.format(lowStockProducts.length) })}
               </span>
             </div>
-            <p>รายการสินค้าที่มีจำนวนคงเหลือน้อยกว่า 5 ชิ้น</p>
+            <p>{t('รายการสินค้าที่มีจำนวนคงเหลือน้อยกว่า 5 ชิ้น')}</p>
           </div>
           <button className="text-button" onClick={() => onNavigate('inventory')}>
-            ดูสินค้าทั้งหมด <Icon name="arrow" size={16} />
+            {t('ดูสินค้าทั้งหมด')} <Icon name="arrow" size={16} />
           </button>
         </div>
         {lowStockProducts.length ? (
@@ -70,8 +74,8 @@ function DashboardContent({ products, sales, lowStockProducts, totalRevenue, onN
         ) : (
           <div className="empty-state compact-empty">
             <span className="empty-icon">✓</span>
-            <strong>สต็อกสินค้าพร้อมขาย</strong>
-            <span>ไม่มีสินค้าที่ต่ำกว่า 5 ชิ้นในขณะนี้</span>
+            <strong>{t('สต็อกสินค้าพร้อมขาย')}</strong>
+            <span>{t('ไม่มีสินค้าที่ต่ำกว่า 5 ชิ้นในขณะนี้')}</span>
           </div>
         )}
       </section>
@@ -79,11 +83,11 @@ function DashboardContent({ products, sales, lowStockProducts, totalRevenue, onN
       <section className="panel recent-panel">
         <div className="panel-heading">
           <div>
-            <h2>รายการขายล่าสุด</h2>
-            <p>บิลขายที่บันทึกเข้าระบบล่าสุด</p>
+            <h2>{t('รายการขายล่าสุด')}</h2>
+            <p>{t('บิลขายที่บันทึกเข้าระบบล่าสุด')}</p>
           </div>
           <button className="text-button" onClick={() => onNavigate('history')}>
-            ดูประวัติทั้งหมด <Icon name="arrow" size={16} />
+            {t('ดูประวัติทั้งหมด')} <Icon name="arrow" size={16} />
           </button>
         </div>
         {latestSales.length ? (
@@ -91,8 +95,8 @@ function DashboardContent({ products, sales, lowStockProducts, totalRevenue, onN
         ) : (
           <div className="empty-state compact-empty">
             <span className="empty-icon"><Icon name="receipt" /></span>
-            <strong>ยังไม่มีรายการขาย</strong>
-            <span>เริ่มบันทึกการขายเพื่อดูสรุปของร้านที่นี่</span>
+            <strong>{t('ยังไม่มีรายการขาย')}</strong>
+            <span>{t('เริ่มบันทึกการขายเพื่อดูสรุปของร้านที่นี่')}</span>
           </div>
         )}
       </section>

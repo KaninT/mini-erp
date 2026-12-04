@@ -1,5 +1,18 @@
 export default function Icon({ name, size = 20 }) {
   const paths = {
+    store: (
+      <>
+        <path d="M4 10v11h16V10" />
+        <path d="m3 10 1.5-6h15L21 10" />
+        <path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 21v-7h6v7" />
+      </>
+    ),
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M5 21a7 7 0 0 1 14 0" />
+      </>
+    ),
     dashboard: (
       <>
         <rect x="3" y="3" width="7" height="7" rx="1.5" />

@@ -3,12 +3,15 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import '../../App.css'
 import Icon from '../ui/Icon'
 import { ProductDialog, SaleDialog } from '../ui/Dialogs'
+import LanguageSwitch from '../ui/LanguageSwitch'
 import Sidebar from './Sidebar'
 import { useAuth } from '../../context/useAuth'
+import { useLanguage } from '../../context/useLanguage'
 import { createSale, deleteProduct, insertProduct, loadStore, updateProduct } from '../../lib/store'
 
 export default function StoreLayout() {
   const { user, logout } = useAuth()
+  const { language, t } = useLanguage()
   const location = useLocation()
   const navigate = useNavigate()
   const [products, setProducts] = useState([])
@@ -24,6 +27,7 @@ export default function StoreLayout() {
   const [cart, setCart] = useState([])
   const [notice, setNotice] = useState('')
   const [noticeTone, setNoticeTone] = useState('success')
+  const [sidebarHidden, setSidebarHidden] = useState(false)
   const page = location.pathname.slice(1)
 
   function setPage(nextPage) {
@@ -38,7 +42,7 @@ export default function StoreLayout() {
       setProducts(store.products)
       setSales(store.sales)
     } catch (error) {
-      setDataError(`โหลดข้อมูลจาก Supabase ไม่สำเร็จ: ${error.message}`)
+      setDataError(error.message)
     } finally {
       setDataLoading(false)
     }
@@ -79,9 +83,9 @@ export default function StoreLayout() {
 
   const currentPage = {
     dashboard: 'Dashboard',
-    inventory: 'สินค้าและสต็อก',
-    sales: 'บันทึกการขาย',
-    history: 'ประวัติการขาย',
+    inventory: t('สินค้าและสต็อก'),
+    sales: t('บันทึกการขาย'),
+    history: t('ประวัติการขาย'),
   }[page]
 
   async function saveProduct(product) {
@@ -89,7 +93,7 @@ export default function StoreLayout() {
       (item) => item.id.toLowerCase() === product.id.toLowerCase() && item.id !== product.originalId,
     )
     if (duplicate) {
-      showNotice('รหัสสินค้านี้มีอยู่แล้ว กรุณาใช้รหัสอื่น', 'error')
+      showNotice(t('รหัสสินค้านี้มีอยู่แล้ว กรุณาใช้รหัสอื่น'), 'error')
       return false
     }
 
@@ -106,10 +110,10 @@ export default function StoreLayout() {
           : [...current, savedProduct],
       )
       setProductDialog(null)
-      showNotice(product.originalId ? 'บันทึกการแก้ไขสินค้าแล้ว' : 'เพิ่มสินค้าเรียบร้อยแล้ว')
+      showNotice(product.originalId ? t('บันทึกการแก้ไขสินค้าแล้ว') : t('เพิ่มสินค้าเรียบร้อยแล้ว'))
       return true
     } catch (error) {
-      showNotice(`บันทึกสินค้าไม่สำเร็จ: ${error.message}`, 'error')
+      showNotice(`${t('บันทึกสินค้าไม่สำเร็จ')}: ${error.message}`, 'error')
       return false
     } finally {
       setIsSaving(false)
@@ -117,16 +121,16 @@ export default function StoreLayout() {
   }
 
   async function removeProduct(product) {
-    if (!window.confirm(`ต้องการลบสินค้า "${product.name}" หรือไม่?`)) return
+    if (!window.confirm(t('ต้องการลบสินค้า "{name}" หรือไม่?', { name: product.name }))) return
 
     setIsSaving(true)
     try {
       await deleteProduct(product)
       setProducts((current) => current.filter((item) => item.dbId !== product.dbId))
       setCart((current) => current.filter((item) => item.dbId !== product.dbId))
-      showNotice('ลบสินค้าเรียบร้อยแล้ว')
+      showNotice(t('ลบสินค้าเรียบร้อยแล้ว'))
     } catch (error) {
-      showNotice(`ลบสินค้าไม่สำเร็จ: ${error.message}`, 'error')
+      showNotice(`${t('ลบสินค้าไม่สำเร็จ')}: ${error.message}`, 'error')
     } finally {
       setIsSaving(false)
     }
@@ -136,13 +140,13 @@ export default function StoreLayout() {
     const product = products.find((item) => item.id === saleProductId)
     const quantity = Number(saleQuantity)
     if (!product || !Number.isInteger(quantity) || quantity < 1) {
-      showNotice('กรุณาเลือกสินค้าและระบุจำนวนให้ถูกต้อง', 'error')
+      showNotice(t('กรุณาเลือกสินค้าและระบุจำนวนให้ถูกต้อง'), 'error')
       return
     }
     const existing = cart.find((item) => item.productId === product.id)
     const nextQuantity = (existing?.quantity || 0) + quantity
     if (nextQuantity > product.stock) {
-      showNotice(`สินค้า "${product.name}" มีในสต็อกเพียง ${product.stock} ชิ้น`, 'error')
+      showNotice(t('สินค้า "{name}" มีในสต็อกเพียง {count} ชิ้น', { name: product.name, count: product.stock }), 'error')
       return
     }
 
@@ -165,12 +169,12 @@ export default function StoreLayout() {
           ],
     )
     setSaleQuantity(1)
-    showNotice(`เพิ่ม ${product.name} ลงในบิลแล้ว`)
+    showNotice(t('เพิ่ม {name} ลงในบิลแล้ว', { name: product.name }))
   }
 
   async function confirmSale() {
     if (!cart.length) {
-      showNotice('กรุณาเพิ่มสินค้าในบิลก่อนยืนยันการขาย', 'error')
+      showNotice(t('กรุณาเพิ่มสินค้าในบิลก่อนยืนยันการขาย'), 'error')
       return
     }
 
@@ -179,7 +183,7 @@ export default function StoreLayout() {
       return !product || product.stock < item.quantity
     })
     if (outOfStock) {
-      showNotice(`สต็อกสินค้า "${outOfStock.name}" ไม่เพียงพอ กรุณาตรวจสอบอีกครั้ง`, 'error')
+      showNotice(t('สต็อกสินค้า "{name}" ไม่เพียงพอ กรุณาตรวจสอบอีกครั้ง', { name: outOfStock.name }), 'error')
       return
     }
 
@@ -198,10 +202,10 @@ export default function StoreLayout() {
       setSales((current) => [sale, ...current])
       setCart([])
       navigate('/history')
-      showNotice(`บันทึกการขาย ${sale.id} เรียบร้อยแล้ว`)
+      showNotice(t('บันทึกการขาย {id} เรียบร้อยแล้ว', { id: sale.id }))
       await refreshStore()
     } catch (error) {
-      showNotice(`บันทึกการขายไม่สำเร็จ: ${error.message}`, 'error')
+      showNotice(`${t('บันทึกการขายไม่สำเร็จ')}: ${error.message}`, 'error')
       await refreshStore()
     } finally {
       setIsSaving(false)
@@ -214,6 +218,8 @@ export default function StoreLayout() {
   )
   const outletContext = {
     products,
+    language,
+    t,
     filteredProducts,
     sales,
     lowStockProducts,
@@ -237,32 +243,47 @@ export default function StoreLayout() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${sidebarHidden ? 'sidebar-hidden' : ''}`}>
       <Sidebar
         user={user}
         lowStockCount={lowStockProducts.length}
         onNavigate={() => setSearch('')}
+        onToggleSidebar={() => setSidebarHidden(true)}
         onLogout={async () => {
           const error = await logout()
-          if (error) showNotice(`ออกจากระบบไม่สำเร็จ: ${error}`, 'error')
+          if (error) showNotice(`${t('ออกจากระบบไม่สำเร็จ')}: ${error}`, 'error')
         }}
       />
 
       <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumb">
-            <span>ร้านค้าของฉัน</span>
-            <Icon name="chevron" size={15} />
-            <strong>{currentPage}</strong>
+          <div className="topbar-left">
+            {sidebarHidden && (
+              <button
+                className="brand-mark brand-toggle"
+                type="button"
+                aria-label={t('แสดงแถบเมนู')}
+                aria-expanded="false"
+                onClick={() => setSidebarHidden(false)}
+              >
+                <Icon name="store" />
+              </button>
+            )}
+            <div className="breadcrumb">
+              <span>{t('ร้านค้าของฉัน')}</span>
+              <Icon name="chevron" size={15} />
+              <strong>{currentPage}</strong>
+            </div>
           </div>
           <div className="topbar-right">
             <span className="today-date">
-              {new Intl.DateTimeFormat('th-TH', {
+              {new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'th-TH', {
                 dateStyle: 'full',
               }).format(new Date())}
             </span>
+            <LanguageSwitch className="topbar-language-switch" />
             <div className="topbar-avatar">
-              {user.email?.slice(0, 1).toUpperCase() || 'U'}
+              <Icon name="user" size={18} />
             </div>
           </div>
         </header>
@@ -271,15 +292,15 @@ export default function StoreLayout() {
           {dataLoading ? (
             <div className="load-status" role="status">
               <span className="loading-spinner" />
-              กำลังโหลดข้อมูลร้านค้าจาก Supabase...
+              {t('กำลังโหลดข้อมูลร้านค้าจาก Supabase...')}
             </div>
           ) : dataError ? (
             <section className="database-error" role="alert">
               <span className="empty-icon"><Icon name="alert" /></span>
-              <h1>เชื่อมต่อฐานข้อมูลไม่สำเร็จ</h1>
-              <p>{dataError}</p>
+              <h1>{t('เชื่อมต่อฐานข้อมูลไม่สำเร็จ')}</h1>
+              <p>{t('โหลดข้อมูลจาก Supabase ไม่สำเร็จ')}: {dataError}</p>
               <button className="button button-primary" onClick={refreshStore}>
-                ลองอีกครั้ง
+                {t('ลองอีกครั้ง')}
               </button>
             </section>
           ) : (
@@ -292,7 +313,7 @@ export default function StoreLayout() {
         <div className={`toast ${noticeTone}`} role={noticeTone === 'error' ? 'alert' : 'status'}>
           <span className="toast-check">{noticeTone === 'error' ? '!' : '✓'}</span>
           {notice}
-          <button aria-label="ปิดข้อความ" onClick={() => setNotice('')}>
+          <button aria-label={t('ปิดข้อความ')} onClick={() => setNotice('')}>
             <Icon name="close" size={16} />
           </button>
         </div>
