@@ -55,17 +55,27 @@ async function serveFrontend(request, response) {
   }
 }
 
+export async function handleAppRequest(request, response) {
+  if (new URL(request.url, 'http://localhost').pathname.startsWith('/api/')) {
+    await handleApiRequest(request, response)
+    return
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405).end('Method not allowed')
+    return
+  }
+  await serveFrontend(request, response)
+}
+
 export function createAppServer() {
   return createServer((request, response) => {
-    if (new URL(request.url, 'http://localhost').pathname.startsWith('/api/')) {
-      handleApiRequest(request, response)
-      return
-    }
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      response.writeHead(405).end('Method not allowed')
-      return
-    }
-    serveFrontend(request, response)
+    handleAppRequest(request, response).catch((error) => {
+      console.error('Request failed:', error)
+      if (!response.headersSent) {
+        response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
+      }
+      response.end('Internal server error')
+    })
   })
 }
 

@@ -91,6 +91,19 @@ npm run build
 npm test
 ```
 
+## Deploy บน Vercel
+
+1. ใน Vercel Project Settings ให้ใช้ค่า build/deploy defaults ต่อไปนี้:
+   - Framework Preset: `Vite`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+2. เพิ่ม environment variables ฝั่ง server ใน Vercel โดยไม่เติม prefix `VITE_`:
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY` หรือ `SUPABASE_SERVICE_ROLE_KEY`
+   - `APP_ORIGIN` (domain production เช่น `https://mini-erp.vercel.app`) หากต้องการจำกัด CORS
+3. ห้ามตั้งชื่อ environment variable ของ secret key ด้วย `VITE_*`
+4. Deploy จาก branch หลักหรือ GitHub integration; `vercel.json` route `/api/*` ไปยัง Node.js serverless handler และ route หน้าเว็บส่วนที่เหลือไปยัง SPA fallback
+
 ห้ามนำ service-role/secret key มาใส่ใน `VITE_*` หรือ commit ลง repository; ตั้งค่า key เฉพาะใน environment ของ Node.js server
 
 ## สร้างบัญชี superuser
