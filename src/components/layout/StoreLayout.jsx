@@ -383,7 +383,7 @@ export default function StoreLayout({ preview = false }) {
           {dataLoading ? (
             <div className="load-status" role="status">
               <span className="loading-spinner" />
-              {t('กำลังโหลดข้อมูลร้านค้าจาก Supabase...')}
+              {t('กำลังโหลด...')}
             </div>
           ) : dataError ? (
             <section className="database-error" role="alert">

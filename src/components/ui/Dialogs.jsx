@@ -203,7 +203,76 @@ function ProfileDialog({ user, saving, onClose, onSave }) {
   )
 }
 
-function Modal({ children, onClose, labelledBy }) {
+function SignupSuccessDialog({ user, onClose }) {
+  const { t } = useLanguage()
+
+  return (
+    <Modal onClose={onClose} labelledBy="signup-success-title">
+      <div className="modal-heading">
+        <span className="modal-icon success-icon"><Icon name="user" /></span>
+        <div>
+          <h2 id="signup-success-title">{t('สมัครสมาชิกสำเร็จ')}</h2>
+          <p>{t('สร้างบัญชีเรียบร้อยแล้ว')}</p>
+        </div>
+        <button className="icon-button modal-close" aria-label={t('ปิดหน้าต่าง')} onClick={onClose}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <div className="signup-success-details">
+        <div>
+          <span>{t('ชื่อผู้ใช้')}</span>
+          <strong>{user.username}</strong>
+        </div>
+        <div>
+          <span>{t('อีเมล')}</span>
+          <strong>{user.email || t('ไม่ได้ระบุ')}</strong>
+        </div>
+      </div>
+      <p className="signup-success-message">
+        {t('เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมลและรหัสผ่านที่สมัครไว้')}
+      </p>
+      <div className="modal-actions">
+        <button className="button button-primary full-button" onClick={onClose}>
+          {t('ไปหน้าเข้าสู่ระบบ')}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
+function SignupErrorDialog({ message, onClose }) {
+  const { t } = useLanguage()
+
+  return (
+    <Modal
+      onClose={onClose}
+      labelledBy="signup-error-title"
+      describedBy="signup-error-message"
+      role="alertdialog"
+    >
+      <div className="modal-heading">
+        <span className="modal-icon signup-error-icon"><Icon name="alert" /></span>
+        <div>
+          <h2 id="signup-error-title">{t('สมัครสมาชิกไม่สำเร็จ')}</h2>
+          <p>{t('กรุณาตรวจสอบข้อมูลที่กรอก')}</p>
+        </div>
+        <button className="icon-button modal-close" aria-label={t('ปิดหน้าต่าง')} onClick={onClose}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <p className="signup-error-message" id="signup-error-message" role="alert">
+        {t(message)}
+      </p>
+      <div className="modal-actions">
+        <button className="button button-primary full-button" onClick={onClose}>
+          {t('รับทราบ')}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
+function Modal({ children, onClose, labelledBy, describedBy, role = 'dialog' }) {
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') onClose()
@@ -219,11 +288,17 @@ function Modal({ children, onClose, labelledBy }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
+      <section
+        className="modal-card"
+        role={role}
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+      >
         {children}
       </section>
     </div>
   )
 }
 
-export { ProductDialog, ProfileDialog, SaleDialog }
+export { ProductDialog, ProfileDialog, SaleDialog, SignupErrorDialog, SignupSuccessDialog }

@@ -287,13 +287,7 @@ async function handleSignup(response, payload) {
     return
   }
 
-  try {
-    const session = await createAppSession(client, user)
-    sendJson(response, 201, { session })
-  } catch (sessionError) {
-    console.error('Account created but session creation failed:', sessionError.message)
-    sendJson(response, 500, { error: 'Account created, but could not start a session. Please log in.' })
-  }
+  sendJson(response, 201, { user })
 }
 
 async function handleStore(response, request, payload) {

@@ -107,11 +107,12 @@ describe('application HTTP API', () => {
     })
     expect(signup.status).toBe(201)
     const signupResult = await signup.json()
-    expect(signupResult.session.user).toMatchObject({
+    expect(signupResult.user).toMatchObject({
       username: 'test-user',
       email: 'test@example.com',
     })
-    expect(signupResult.session.token).toMatch(/^[a-f0-9]{64}$/)
+    expect(signupResult.session).toBeUndefined()
+    expect(database.sessions).toHaveLength(0)
     expect(database.users).toHaveLength(1)
     expect(database.users[0].password_hash).toMatch(/^pbkdf2_sha256\$210000\$/)
     expect(database.users[0].password_hash).not.toBe('correct horse battery staple')
@@ -130,7 +131,7 @@ describe('application HTTP API', () => {
       id: database.users[0].id,
       username: 'test-user',
     })
-    expect(database.sessions).toHaveLength(2)
+    expect(database.sessions).toHaveLength(1)
     expect(createClientMock).toHaveBeenCalledWith(
       'https://test.supabase.co',
       'test-server-key',
