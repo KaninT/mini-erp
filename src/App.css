@@ -917,6 +917,10 @@ tbody tr:hover {
   background: #f8f9fa;
   border-bottom: 1px solid #edeff1;
   border-top: 1px solid #edeff1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   padding: 17px 20px 19px;
 }
 
@@ -928,7 +932,6 @@ tbody tr:hover {
   margin-bottom: 7px;
 }
 
-.sale-picker select,
 .product-form input {
   background: white;
   border: 1px solid #dfe3e7;
@@ -941,7 +944,6 @@ tbody tr:hover {
   width: 100%;
 }
 
-.sale-picker select:focus,
 .product-form input:focus {
   border-color: #91a4b7;
   box-shadow: 0 0 0 3px #e9eff4;
@@ -975,62 +977,154 @@ tbody tr:hover {
   box-shadow: 0 0 0 3px #e9eff4;
 }
 
+.quantity-control {
+  flex: 0 0 auto;
+}
+
+.quantity-control .field-label {
+  margin-bottom: 7px;
+}
+
+.quantity-stepper {
+  display: flex;
+}
+
+.quantity-stepper-button {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dfe3e7;
+  color: #47535e;
+  cursor: pointer;
+  display: inline-flex;
+  height: 39px;
+  justify-content: center;
+  width: 38px;
+}
+
+.quantity-stepper-button:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.quantity-stepper-button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.quantity-stepper-button:hover:not(:disabled) {
+  background: #f0f3f5;
+}
+
+.quantity-stepper-button:disabled {
+  color: #b7bdc2;
+  cursor: not-allowed;
+}
+
+.quantity-stepper input {
+  background: #fff;
+  border: 1px solid #dfe3e7;
+  border-left: 0;
+  border-radius: 0;
+  border-right: 0;
+  color: #3a4249;
+  font-size: 11px;
+  height: 39px;
+  outline: 0;
+  padding: 0 4px;
+  text-align: center;
+  width: 64px;
+}
+
+.quantity-stepper input:focus {
+  border-color: #91a4b7;
+  box-shadow: inset 0 0 0 1px #91a4b7;
+}
+
 .add-to-cart {
-  min-height: 37px;
-  width: 100%;
+  flex: 1;
+  min-height: 39px;
 }
 
-.available-list {
-  padding: 5px 20px 12px;
+.button-success {
+  background: #168044;
+  color: #fff;
 }
 
-.available-product {
+.button-success:hover:not(:disabled) {
+  background: #106b38;
+}
+
+.button-success:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.sale-products-table {
+  min-width: 470px;
+}
+
+.sale-products-table th:first-child {
+  width: 50%;
+}
+
+.sale-products-table td {
+  padding-bottom: 8px;
+  padding-top: 8px;
+}
+
+.sale-products-table tr.selected-sale-product {
+  background: #f3faf5;
+}
+
+.sale-product-select {
   align-items: center;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #eff1f2;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
   display: flex;
-  gap: 10px;
-  padding: 11px 0;
+  gap: 11px;
+  padding: 2px;
   text-align: left;
   width: 100%;
 }
 
-.available-product:last-child {
-  border-bottom: 0;
+.sale-product-select:hover,
+.selected-sale-product .sale-product-select {
+  color: #176f3d;
 }
 
-.available-product:hover .product-thumb,
-.available-product.selected .product-thumb {
-  background: #e4ebf2;
-  color: #425b73;
+.sale-product-preview {
+  align-items: center;
+  background: linear-gradient(145deg, #f8efe2, #eee1cb);
+  border: 1px solid #eee4d6;
+  border-radius: 10px;
+  display: inline-flex;
+  flex: 0 0 48px;
+  font-size: 24px;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
 }
 
-.available-product-info {
+.sale-product-info {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
-.available-product-info strong {
+.sale-product-info strong {
   color: #3b434b;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.available-product-info small {
-  color: #9a9fa3;
-  font-size: 9px;
-}
-
-.available-price {
-  color: #404e5b;
-  font-size: 10px;
   white-space: nowrap;
+}
+
+.sale-product-info small {
+  color: #9a9fa3;
+  font-size: 10px;
 }
 
 .cart-panel {
@@ -1992,6 +2086,29 @@ tbody tr:hover {
   .page-content {
     padding-left: 13px;
     padding-right: 13px;
+  }
+
+  .sale-picker {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .quantity-stepper-button {
+    height: 36px;
+    width: 32px;
+  }
+
+  .quantity-stepper input {
+    height: 36px;
+    width: 52px;
+  }
+
+  .add-to-cart {
+    font-size: 11px;
+    gap: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .page-heading {

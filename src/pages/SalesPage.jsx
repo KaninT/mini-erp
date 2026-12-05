@@ -4,11 +4,29 @@ import { PageHeading } from '../components/ui/PageHeading'
 import { currencyFormatter, numberFormatter } from '../lib/formatters'
 import { useLanguage } from '../context/useLanguage'
 
+function getProductPreview(name) {
+  const normalizedName = name.toLowerCase()
+
+  if (normalizedName.includes('เมล็ดกาแฟ') || normalizedName.includes('coffee bean')) return '🫘'
+  if (normalizedName.includes('กาแฟ') || normalizedName.includes('coffee')) return '☕'
+  if (normalizedName.includes('แก้ว') || normalizedName.includes('tumbler') || normalizedName.includes('cup')) return '🥤'
+  if (normalizedName.includes('ถุง') || normalizedName.includes('bag')) return '👜'
+  if (normalizedName.includes('ดริปเปอร์') || normalizedName.includes('dripper')) return '🫗'
+  return '📦'
+}
+
 function SalesContent({ products, cart, cartTotal, productId, quantity, isSaving, onProductChange, onQuantityChange, onAdd, onRemove, onConfirm }) {
   const { language, t } = useLanguage()
   const currency = currencyFormatter(language)
   const number = numberFormatter(language)
   const availableProducts = products.filter((product) => product.stock > 0)
+  const selectedProduct = availableProducts.find((product) => product.id === productId)
+
+  function adjustQuantity(amount) {
+    const currentQuantity = Number.parseInt(quantity, 10)
+    const nextQuantity = Math.max(1, (Number.isNaN(currentQuantity) ? 1 : currentQuantity) + amount)
+    onQuantityChange(String(selectedProduct ? Math.min(nextQuantity, selectedProduct.stock) : nextQuantity))
+  }
 
   return (
     <>
@@ -28,51 +46,79 @@ function SalesContent({ products, cart, cartTotal, productId, quantity, isSaving
           </div>
           {availableProducts.length ? (
             <>
+              <div className="table-scroll">
+                <table className="sale-products-table">
+                  <thead>
+                    <tr>
+                      <th>{t('ชื่อสินค้า')}</th>
+                      <th className="align-right">{t('จำนวนคงเหลือ')}</th>
+                      <th className="align-right">{t('ราคาขาย')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {availableProducts.map((product) => (
+                      <tr className={productId === product.id ? 'selected-sale-product' : ''} key={product.id}>
+                        <td>
+                          <button
+                            aria-pressed={productId === product.id}
+                            className="sale-product-select"
+                            onClick={() => onProductChange(product.id)}
+                          >
+                            <span className="sale-product-preview" aria-hidden="true">{getProductPreview(product.name)}</span>
+                            <span className="sale-product-info">
+                              <strong>{product.name}</strong>
+                              <small>{product.id}</small>
+                            </span>
+                          </button>
+                        </td>
+                        <td className="align-right">
+                          <span className={`stock-badge ${product.stock < 5 ? 'low' : 'in-stock'}`}>
+                            <span />{number.format(product.stock)} {t('ชิ้น')}
+                          </span>
+                        </td>
+                        <td className="align-right price-cell">{currency.format(product.price)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div className="sale-picker">
-                <label className="field-label" htmlFor="sale-product">{t('สินค้า')}</label>
-                <select
-                  id="sale-product"
-                  value={productId}
-                  onChange={(event) => onProductChange(event.target.value)}
-                >
-                  <option value="">{t('เลือกสินค้าที่ต้องการ')}</option>
-                  {availableProducts.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.name} — {currency.format(product.price)} ({t('เหลือ {count}', { count: number.format(product.stock) })})
-                    </option>
-                  ))}
-                </select>
-                <div className="quantity-row">
+                <div className="quantity-control">
                   <label className="field-label" htmlFor="sale-quantity">{t('จำนวน')}</label>
-                  <input
-                    id="sale-quantity"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={quantity}
-                    onChange={(event) => onQuantityChange(event.target.value)}
-                  />
+                  <div className="quantity-stepper">
+                    <button
+                      aria-label={t('ลดจำนวน')}
+                      className="quantity-stepper-button"
+                      disabled={isSaving || Number(quantity) <= 1}
+                      onClick={() => adjustQuantity(-1)}
+                      type="button"
+                    >
+                      <Icon name="minus" size={16} />
+                    </button>
+                    <input
+                      id="sale-quantity"
+                      type="number"
+                      min="1"
+                      max={selectedProduct?.stock}
+                      step="1"
+                      value={quantity}
+                      onChange={(event) => onQuantityChange(event.target.value)}
+                    />
+                    <button
+                      aria-label={t('เพิ่มจำนวน')}
+                      className="quantity-stepper-button"
+                      disabled={isSaving || (selectedProduct && Number(quantity) >= selectedProduct.stock)}
+                      onClick={() => adjustQuantity(1)}
+                      type="button"
+                    >
+                      <Icon name="plus" size={16} />
+                    </button>
+                  </div>
                 </div>
-                <button className="button button-outline add-to-cart" disabled={isSaving} onClick={onAdd}>
+                <button className="button button-success add-to-cart" disabled={isSaving} onClick={onAdd} type="button">
                   <Icon name="plus" size={18} />
                   {t('เพิ่มลงในบิล')}
                 </button>
-              </div>
-              <div className="available-list">
-                {availableProducts.map((product) => (
-                  <button
-                    className={`available-product ${productId === product.id ? 'selected' : ''}`}
-                    key={product.id}
-                    onClick={() => onProductChange(product.id)}
-                  >
-                    <span className="product-thumb"><Icon name="box" size={18} /></span>
-                    <span className="available-product-info">
-                      <strong>{product.name}</strong>
-                      <small>{product.id} · {t('เหลือ {count} ชิ้น', { count: number.format(product.stock) })}</small>
-                    </span>
-                    <strong className="available-price">{currency.format(product.price)}</strong>
-                  </button>
-                ))}
               </div>
             </>
           ) : (

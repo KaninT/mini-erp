@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { useAuth } from '../context/useAuth'
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient'
-import { CenteredState } from '../components/ui/PageHeading'
+import { invokeApi } from '../lib/api'
 import { useLanguage } from '../context/useLanguage'
 import LanguageSwitch from '../components/ui/LanguageSwitch'
 import Icon from '../components/ui/Icon'
 
 export default function LoginPage() {
-  const { user, error: authError } = useAuth()
+  const { user, error: authError, acceptSession } = useAuth()
   const { language, t } = useLanguage()
   const [mode, setMode] = useState('login')
   const [identifier, setIdentifier] = useState('')
@@ -18,90 +16,44 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (user) return <Navigate to="/dashboard" replace />
 
-  if (!isSupabaseConfigured) {
-    return (
-      <CenteredState>
-        <section className="setup-card">
-          <span className="auth-brand-mark">{language === 'en' ? 'M' : 'ม'}</span>
-          <div className="eyebrow">{t('ตั้งค่าครั้งแรก')}</div>
-          <h1>{t('เชื่อมต่อ Supabase')}</h1>
-          <p>{t('เพิ่ม URL และ publishable key ของโปรเจกต์ Supabase ในไฟล์')} <code>.env.local</code></p>
-          <pre>{`VITE_SUPABASE_URL=https://cxyuwlemnfrgaamazcnn.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key`}</pre>
-          <p>{t('จากนั้นรันสคริปต์')} <code>supabase/schema.sql</code> {t('ใน Supabase SQL Editor และ deploy login และ signup functions ก่อนเริ่มแอป')}</p>
-          <LanguageSwitch className="auth-language-switch" />
-        </section>
-      </CenteredState>
-    )
-  }
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
-    setMessage('')
     setIsSubmitting(true)
 
     try {
       if (mode === 'login') {
-        const { data, error: loginError } = await supabase.functions.invoke('login', {
-          body: { identifier: identifier.trim(), password },
+        const data = await invokeApi('/login', {
+          identifier: identifier.trim(),
+          password,
         })
-        if (loginError instanceof FunctionsHttpError) {
-          const response = await loginError.context.json()
-          throw new Error(response.error || loginError.message)
-        }
-        if (loginError) throw loginError
-        if (!data?.session?.access_token || !data.session.refresh_token) {
+        if (!data?.session?.token || !data.session.user) {
           throw new Error(t('ไม่สามารถเข้าสู่ระบบได้ กรุณาลองอีกครั้ง'))
         }
-
-        const { error: sessionError } = await supabase.auth.setSession({
-          access_token: data.session.access_token,
-          refresh_token: data.session.refresh_token,
-        })
-        if (sessionError) throw sessionError
+        acceptSession(data.session)
       } else {
         const normalizedUsername = username.trim().toLowerCase()
         if (!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(normalizedUsername)) {
           throw new Error(t('ชื่อผู้ใช้ต้องมี 3-32 ตัว และใช้ a-z, 0-9, จุด ขีดกลาง หรือขีดล่าง'))
         }
 
-        const { data, error: signUpError } = await supabase.functions.invoke('signup', {
-          body: {
-            username: normalizedUsername,
-            email: email.trim(),
-            password,
-          },
+        const data = await invokeApi('/signup', {
+          username: normalizedUsername,
+          email: email.trim(),
+          password,
         })
 
-        if (signUpError instanceof FunctionsHttpError) {
-          const response = await signUpError.context.json()
-          throw new Error(response.error || signUpError.message)
-        }
-        if (signUpError) throw signUpError
-
-        if (data?.session?.access_token && data.session.refresh_token) {
-          const { error: sessionError } = await supabase.auth.setSession({
-            access_token: data.session.access_token,
-            refresh_token: data.session.refresh_token,
-          })
-          if (sessionError) throw sessionError
-          return
-        }
-
-        if (data?.emailConfirmationRequired) {
-          setMessage('สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ')
-        } else {
+        if (!data?.session?.token || !data.session.user) {
           throw new Error(t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
         }
+        acceptSession(data.session)
       }
     } catch (requestError) {
-      setError(requestError instanceof FunctionsFetchError
-        ? t('เรียก Edge Function ไม่สำเร็จ ตรวจสอบว่า deploy function ไปยัง Supabase โปรเจกต์ที่ตั้งค่าไว้แล้ว')
-        : requestError.message || t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
+      setError(requestError.message || t('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง'))
     } finally {
       setIsSubmitting(false)
     }
@@ -193,7 +145,6 @@ export default function LoginPage() {
             </div>
           </label>
           {(error || authError) && <div className="auth-error" role="alert">{error || authError}</div>}
-          {message && <div className="auth-message" role="status">{t(message)}</div>}
           <button className="button button-primary auth-submit" disabled={isSubmitting}>
             {isSubmitting
               ? t('กำลังดำเนินการ...')
@@ -211,7 +162,6 @@ export default function LoginPage() {
               setMode(nextMode)
               if (nextMode === 'signup') setPassword('')
               setError('')
-              setMessage('')
             }}
           >
             {t(mode === 'login' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ')}

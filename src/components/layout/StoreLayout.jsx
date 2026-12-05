@@ -9,7 +9,7 @@ import { useAuth } from '../../context/useAuth'
 import { useLanguage } from '../../context/useLanguage'
 import { createSale, deleteProduct, insertProduct, loadStore, updateProduct } from '../../lib/store'
 
-export default function StoreLayout() {
+export default function StoreLayout({ preview = false }) {
   const { user, logout, updateProfile } = useAuth()
   const { language, t } = useLanguage()
   const location = useLocation()
@@ -33,6 +33,10 @@ export default function StoreLayout() {
   const [profileSaving, setProfileSaving] = useState(false)
   const userMenuRef = useRef(null)
   const page = location.pathname.slice(1)
+  const previewMode = preview && !user
+  const activeUser = user || (previewMode
+    ? { display_name: 'Dashboard preview', username: 'preview', email: '' }
+    : null)
 
   function setPage(nextPage) {
     navigate(`/${nextPage}`)
@@ -52,6 +56,13 @@ export default function StoreLayout() {
   const refreshStore = useCallback(async () => {
     setDataLoading(true)
     setDataError('')
+    if (previewMode) {
+      setProducts([])
+      setSales([])
+      setDataLoading(false)
+      return
+    }
+
     try {
       const store = await loadStore()
       setProducts(store.products)
@@ -61,7 +72,7 @@ export default function StoreLayout() {
     } finally {
       setDataLoading(false)
     }
-  }, [])
+  }, [previewMode])
 
   useEffect(() => {
     refreshStore()
@@ -276,11 +287,15 @@ export default function StoreLayout() {
   return (
     <div className={`app-shell ${sidebarHidden ? 'sidebar-hidden' : ''}`}>
       <Sidebar
-        user={user}
+        user={activeUser}
         lowStockCount={lowStockProducts.length}
         onNavigate={() => setSearch('')}
         onToggleSidebar={() => setSidebarHidden(true)}
         onLogout={async () => {
+          if (previewMode) {
+            navigate('/login')
+            return
+          }
           const error = await logout()
           if (error) showNotice(`${t('ออกจากระบบไม่สำเร็จ')}: ${error}`, 'error')
         }}
@@ -313,7 +328,7 @@ export default function StoreLayout() {
               }).format(new Date())}
             </span>
             <LanguageSwitch className="topbar-language-switch" />
-            <div className="user-menu-container" ref={userMenuRef}>
+            {!previewMode && <div className="user-menu-container" ref={userMenuRef}>
               <button
                 className="topbar-avatar user-menu-trigger"
                 type="button"
@@ -327,8 +342,8 @@ export default function StoreLayout() {
               {userMenuOpen && (
                 <div className="user-menu" role="menu">
                   <div className="user-menu-heading">
-                    <strong>{user.user_metadata?.display_name || user.email}</strong>
-                    <span>{user.email}</span>
+                    <strong>{user.display_name || user.username}</strong>
+                    <span>{user.email || user.username}</span>
                   </div>
                   <button
                     type="button"
@@ -355,11 +370,16 @@ export default function StoreLayout() {
                   </button>
                 </div>
               )}
-            </div>
+            </div>}
           </div>
         </header>
 
         <div className="page-content">
+          {previewMode && (
+            <div className="auth-security" role="status">
+              {t('โหมดตัวอย่างสำหรับ development: แสดง Dashboard ว่างโดยไม่เข้าถึงข้อมูลร้านค้า')}
+            </div>
+          )}
           {dataLoading ? (
             <div className="load-status" role="status">
               <span className="loading-spinner" />
@@ -404,7 +424,7 @@ export default function StoreLayout() {
       )}
       {profileDialogOpen && (
         <ProfileDialog
-          user={user}
+      user={activeUser}
           saving={profileSaving}
           onClose={() => setProfileDialogOpen(false)}
           onSave={saveProfile}

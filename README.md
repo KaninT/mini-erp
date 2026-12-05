@@ -1,10 +1,10 @@
 # Mini ERP
 
-เว็บแอป Mini ERP สำหรับร้านค้าขนาดเล็ก สร้างด้วย React, Vite และ Supabase
+เว็บแอป Mini ERP สำหรับร้านค้าขนาดเล็ก สร้างด้วย React, Vite, Node.js และ Supabase Database
 
 ## โครงสร้างแอป
 
-- `src/lib/supabaseClient.js` สร้าง Supabase client กลางสำหรับใช้งานทั้งแอป โดยอ่านค่า URL และ anon key จาก `.env.local`
+- `server/` ให้บริการ API สำหรับ login, session และข้อมูลร้าน โดยเชื่อม Supabase Database ด้วย key ฝั่ง server
 - `src/context/AuthContext.jsx` จัดการ session และสถานะผู้ใช้
 - `src/components/layout/` รวม Sidebar และตัวป้องกันเส้นทาง
 - `src/pages/` แยกหน้า Login, Dashboard, Inventory, Sales และประวัติการขาย
@@ -13,8 +13,9 @@
 ## ความสามารถ
 
 - สมัครสมาชิกด้วยชื่อผู้ใช้และรหัสผ่าน โดยอีเมลไม่บังคับ; เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมล
-- ใช้ Supabase Auth เก็บและตรวจรหัสผ่าน โดยตาราง `users` เก็บเฉพาะชื่อผู้ใช้ ไม่เก็บรหัสผ่านที่ถอดกลับได้
-- แยกสินค้าและยอดขายตามบัญชีผู้ใช้ด้วย Row Level Security (RLS)
+- เก็บบัญชีและ password hash ใน `app_users` โดยไม่ใช้ Supabase Auth
+- ใช้ session token ที่สร้างและตรวจสอบใน Node.js API; ตารางธุรกิจไม่เปิดให้ client อ่านหรือเขียนโดยตรง
+- แยกสินค้าและยอดขายตามบัญชีผู้ใช้ โดย API ตรวจเจ้าของข้อมูลก่อนทุกคำสั่ง
 - Dashboard, จัดการสินค้า, บันทึกการขาย และประวัติการขาย
 - บันทึกการขายผ่าน RPC ที่ตรวจสอบและตัดสต็อกใน transaction เดียว
 - นำเข้าข้อมูลเดิมจาก LocalStorage อัตโนมัติ เมื่อบัญชี Supabase ยังไม่มีข้อมูล
@@ -22,31 +23,61 @@
 
 ## ตั้งค่า Supabase
 
-1. สร้างโปรเจกต์ Supabase และเปิด **Authentication → Providers → Email** การสมัครโดยไม่กรอกอีเมลจะยืนยันบัญชีให้อัตโนมัติ ส่วนผู้ใช้ที่กรอกอีเมลจะทำตามการตั้งค่ายืนยันอีเมลของโปรเจกต์
-2. เปิด SQL Editor แล้วรัน [supabase/schema.sql](./supabase/schema.sql) เพื่อสร้างตาราง, RLS policies, trigger และฟังก์ชัน RPC
-3. ติดตั้ง Supabase CLI, เชื่อมโปรเจกต์ แล้ว deploy Edge Functions สำหรับสมัครและล็อกอิน:
+1. สร้างโปรเจกต์ Supabase แล้วเปิด SQL Editor รัน [supabase/schema.sql](./supabase/schema.sql) เพื่อสร้างตาราง, RLS และฟังก์ชัน RPC
+2. ใช้ไฟล์ `.env.server.local` สำหรับค่าฝั่ง Node.js เท่านั้น (ไฟล์นี้ถูก Git ignore):
 
-   ```sh
-   supabase login
-   supabase link --project-ref your-project-ref
-   supabase functions deploy login
-   supabase functions deploy signup
+   ```powershell
+   Copy-Item .env.local .env.server.local
+   notepad .env.server.local
    ```
 
-   `supabase/config.toml` ตั้งให้ทั้งสองฟังก์ชันรับคำขอแบบไม่ต้องมี JWT เพราะผู้ใช้ยังไม่ได้ล็อกอิน; `signup` ใช้ service-role key เฉพาะฝั่ง server เพื่อสร้างบัญชีที่ไม่มีอีเมล และ `login` ใช้ค้นหาบัญชีตามชื่อผู้ใช้
+   กรอก `SUPABASE_SERVICE_ROLE_KEY` หรือ `SUPABASE_SECRET_KEY` ด้วยตนเองในไฟล์ ห้ามส่ง key มาในแชตหรือใส่ใน `VITE_*`; server จะอ่าน `SUPABASE_URL` หรือใช้ `VITE_SUPABASE_URL` จากไฟล์เป็นค่า URL สำรอง และค่าที่ตั้งไว้ใน environment ของ host จะมีลำดับความสำคัญสูงกว่า
 
-   หากสมัครแล้วพบ CORS หรือ preflight `404` ให้ deploy `signup` ไปยังโปรเจกต์เดียวกับ `VITE_SUPABASE_URL`; Edge Function นี้จัดการ `OPTIONS` preflight ไว้แล้ว
-4. คัดลอก `.env.example` เป็น `.env.local` แล้วใส่ Project URL และ publishable key จากหน้า **Project Settings → API**
-5. รันแอปใหม่หลังแก้ `.env.local`
+   เปิด PowerShell terminal แรกแล้วรัน Node.js server:
 
-เมื่อไม่กรอกอีเมล ระบบจะสร้างอีเมลภายในตามชื่อผู้ใช้สำหรับ Supabase Auth เท่านั้น (ไม่สามารถรับอีเมลหรือใช้กู้คืนบัญชีได้) หากต้องการกู้คืนบัญชีทางอีเมล ให้กรอกอีเมลจริงตอนสมัคร
+   ```powershell
+   npm run dev:api
+   ```
+
+   ใช้ `SUPABASE_SECRET_KEY` แทนได้ในโปรเจกต์ที่ใช้ secret key รุ่นใหม่ ห้ามใส่ key นี้ใน `VITE_*` หรือส่งไปยัง browser
+
+3. เปิด terminal ที่สองแล้วรัน frontend:
+
+   ```powershell
+   npm run dev
+   ```
+
+   Vite ส่ง `/api` ไปยัง Node server ที่ `localhost:3001` โดยอัตโนมัติ
+
+   หากต้องการดูหน้า Dashboard ก่อนสร้างบัญชี ให้เปิด preview เฉพาะ development ใน terminal ของ frontend:
+
+   ```powershell
+   $env:VITE_DASHBOARD_PREVIEW = "true"
+   npm run dev
+   ```
+
+   จากนั้นเปิด `/dashboard`; preview นี้แสดงข้อมูลว่างแบบอ่านอย่างเดียว ไม่เรียก API และไม่ปลดล็อกหน้าอื่นหรือ production
+
+4. สำหรับ production ให้ build แล้วรัน Node server ซึ่งให้บริการทั้ง frontend และ API บน origin เดียวกัน:
+
+   ```powershell
+   npm run build
+   npm start
+   ```
+
+   กำหนด `PORT` เพื่อเปลี่ยน port; หากแยก host ของ frontend/API ให้ตั้ง `VITE_API_BASE_URL` ตอน build และ `APP_ORIGIN` บน server
+
+ระบบเก็บ password hash ด้วย PBKDF2-SHA-256 ใน `app_users`; รหัสผ่านและ session token จะไม่ถูกบันทึกเป็นข้อความธรรมดาในฐานข้อมูล อีเมลเป็นข้อมูลติดต่อเท่านั้น (ยังไม่มี flow ยืนยันอีเมลหรือกู้คืนรหัสผ่าน) ควรตั้งรหัสผ่านที่รัดกุม และห้ามเปิดเผย service-role key ให้ client
+
+หากอัปเกรดฐานข้อมูลเดิม ให้สำรองข้อมูลก่อนรัน schema ใหม่ บัญชีเดิมที่อยู่ใน Supabase Auth จะไม่สามารถใช้ล็อกอินแบบใหม่ได้ และสินค้า/ยอดขายเดิมจะยังผูกกับ UUID เดิม จึงต้องจัดการย้ายข้อมูล/สร้างบัญชีใหม่แยกต่างหากก่อนใช้งานจริง สคริปต์ schema จะไม่ลบข้อมูลเดิม
 
 ```sh
 npm install
-npm run dev
 ```
 
-เว็บแอปเชื่อมต่อผ่าน Supabase Data API ด้วย Project URL และ publishable key ไม่ใช้ PostgreSQL connection string โดยตรง เพราะรหัสผ่านฐานข้อมูลต้องเก็บไว้ฝั่ง backend เท่านั้น
+จากนั้นรัน `npm run dev:api` และ `npm run dev` ในคนละ terminal ตามขั้นตอนด้านบน
+
+เว็บเบราว์เซอร์เรียกเฉพาะ Node.js API; มีเพียง server เท่านั้นที่เชื่อม Supabase Data API ด้วย service key
 
 สร้าง production build:
 
@@ -60,11 +91,11 @@ npm run build
 npm test
 ```
 
-ใช้เฉพาะ anon/publishable key ในเว็บแอป และห้ามนำ `service_role` key มาใส่ใน `VITE_*` หรือ commit ลง repository
+ห้ามนำ service-role/secret key มาใส่ใน `VITE_*` หรือ commit ลง repository; ตั้งค่า key เฉพาะใน environment ของ Node.js server
 
 ## สร้างบัญชี superuser
 
-สร้างบัญชี `superuser@mail.com` โดยไม่ต้องสมัครผ่านหน้าเว็บ ด้วย Supabase Admin API (ยืนยันอีเมลให้อัตโนมัติ) เปิด PowerShell ที่โฟลเดอร์โปรเจกต์แล้วกำหนดตัวแปรสภาพแวดล้อมชั่วคราว:
+สร้างบัญชี `superuser@mail.com` ใน `app_users` โดยไม่ต้องสมัครผ่านหน้าเว็บ เปิด PowerShell ที่โฟลเดอร์โปรเจกต์แล้วกำหนดตัวแปรสภาพแวดล้อมชั่วคราว:
 
 ```powershell
 $env:SUPABASE_URL = "https://your-project.supabase.co"
@@ -73,8 +104,8 @@ $env:SUPERUSER_PASSWORD = "your-password"
 npm run create:superuser
 ```
 
-หากใช้ `service_role` key แบบเดิม ให้กำหนดเป็น `SUPABASE_SERVICE_ROLE_KEY` แทน `SUPABASE_SECRET_KEY` ตั้ง `SUPERUSER_PASSWORD` เป็นรหัสผ่านที่ต้องการ (อย่างน้อย 6 ตัวอักษร) สคริปต์จะไม่บันทึกรหัสผ่านหรือ key ลงในโค้ด ควรใช้รหัสผ่านที่รัดกุมและไม่ซ้ำใน production และห้ามนำ key สำหรับจัดการระบบไปไว้ในเว็บเบราว์เซอร์หรือ Git บัญชีนี้เข้าสู่ระบบด้วยอีเมลได้ แต่ไม่ได้สร้างชื่อผู้ใช้ในตาราง `users` อัตโนมัติ
+หากใช้ `service_role` key แบบเดิม ให้กำหนดเป็น `SUPABASE_SERVICE_ROLE_KEY` แทน `SUPABASE_SECRET_KEY` ตั้ง `SUPERUSER_PASSWORD` เป็นรหัสผ่านที่ต้องการ (อย่างน้อย 6 ตัวอักษร); username จะใช้ส่วนก่อน `@` ของอีเมล หรือกำหนด `SUPERUSER_USERNAME` เอง สคริปต์สร้าง PBKDF2 hash รูปแบบเดียวกับ Node.js API และไม่บันทึกรหัสผ่านหรือ key ลงในโค้ด ห้ามนำ key สำหรับจัดการระบบไปไว้ในเว็บเบราว์เซอร์หรือ Git
 
 ## การย้ายข้อมูลเดิม
 
-เมื่อล็อกอินครั้งแรก บัญชีที่ยังไม่มีสินค้าและยอดขายจะนำข้อมูลเดิมจาก `mini-erp-data-v1` ใน LocalStorage ไปยัง Supabase อัตโนมัติ หากไม่มีข้อมูลเดิม ระบบจะคัดลอกสินค้า demo 5 รายการจากตาราง `sample_products` ไปยัง `products` ของบัญชีนั้น หลังนำเข้าข้อมูลเดิมสำเร็จ แอปจะลบ LocalStorage key เก่านั้น ตาราง `sample_products` เป็นข้อมูลต้นแบบที่อ่านได้สำหรับผู้ใช้ที่ล็อกอินแล้ว ส่วนสินค้าและยอดขายจริงยังแยกตามบัญชีด้วย RLS
+เมื่อล็อกอินครั้งแรก บัญชีที่ยังไม่มีสินค้าและยอดขายจะนำข้อมูลเดิมจาก `mini-erp-data-v1` ใน LocalStorage ไปยัง Supabase อัตโนมัติ หากไม่มีข้อมูลเดิม ระบบจะคัดลอกสินค้า demo 5 รายการจาก `sample_products` ไปยัง `products` ของบัญชีนั้น หลังนำเข้าข้อมูลเดิมสำเร็จ แอปจะลบ LocalStorage key เก่า ตารางและ RPC ใช้โดย Node.js API ผ่าน service key เท่านั้น; RLS เปิดไว้และไม่มี policy/grant สำหรับ anon หรือ authenticated

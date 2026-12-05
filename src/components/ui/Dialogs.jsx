@@ -148,7 +148,7 @@ function SaleDialog({ sale, onClose }) {
 
 function ProfileDialog({ user, saving, onClose, onSave }) {
   const { t } = useLanguage()
-  const [name, setName] = useState(user.user_metadata?.display_name || '')
+  const [name, setName] = useState(user.display_name || '')
   const [error, setError] = useState('')
 
   async function handleSubmit(event) {
@@ -176,8 +176,8 @@ function ProfileDialog({ user, saving, onClose, onSave }) {
       </div>
       <form className="product-form" onSubmit={handleSubmit}>
         <label>
-          <span>{t('อีเมล')}</span>
-          <input type="email" value={user.email || ''} readOnly />
+          <span>{t(user.email ? 'อีเมล' : 'ชื่อผู้ใช้')}</span>
+          <input type={user.email ? 'email' : 'text'} value={user.email || user.username} readOnly />
         </label>
         <label>
           <span>{t('ชื่อที่แสดง')}</span>

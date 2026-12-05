@@ -1,13 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { supabase } = vi.hoisted(() => ({
-  supabase: {
-    from: vi.fn(),
-    rpc: vi.fn(),
-  },
+const { getStoredSessionToken, invokeApi } = vi.hoisted(() => ({
+  getStoredSessionToken: vi.fn(() => 'app-session-token'),
+  invokeApi: vi.fn(),
 }))
 
-vi.mock('./supabaseClient', () => ({ supabase }))
+vi.mock('./auth-session', () => ({ getStoredSessionToken }))
+vi.mock('./api', () => ({ invokeApi }))
 
 import {
   createSale,
@@ -17,32 +16,10 @@ import {
   updateProduct,
 } from './store'
 
-function createQuery(result) {
-  const query = {
-    delete: vi.fn(() => query),
-    eq: vi.fn(() => query),
-    insert: vi.fn(() => query),
-    order: vi.fn(() => Promise.resolve(result)),
-    select: vi.fn(() => query),
-    single: vi.fn(() => Promise.resolve(result)),
-    update: vi.fn(() => query),
-  }
-  return query
-}
-
-function queueReadResults(productResults, saleResults) {
-  const queryQueues = {
-    products: productResults.map((result) => createQuery(result)),
-    sales: saleResults.map((result) => createQuery(result)),
-  }
-
-  supabase.from.mockImplementation((table) => queryQueues[table].shift())
-  return queryQueues
-}
-
-describe('store data access', () => {
+describe('store data access through the application API', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    getStoredSessionToken.mockReturnValue('app-session-token')
     vi.stubGlobal('window', {
       localStorage: {
         getItem: vi.fn(() => null),
@@ -51,121 +28,93 @@ describe('store data access', () => {
     })
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
-  it('maps Supabase product and sale rows when loading an existing store', async () => {
-    queueReadResults(
-      [{ data: [{ id: 7, code: 'P-1', name: 'Tea', price: '12.5', stock: 4 }], error: null }],
-      [{
-        data: [{
-          id: 9,
-          receipt_number: 'R-9',
-          created_at: '2026-12-01T10:00:00.000Z',
-          items: [{ productId: 'P-1', name: 'Tea', price: '12.5', quantity: 2 }],
-          total: '25',
-        }],
-        error: null,
+  it('loads and maps rows returned by the authenticated store API', async () => {
+    invokeApi.mockResolvedValue({
+      products: [{ id: 'p-1', code: 'P-1', name: 'Tea', price: '12.5', stock: 4 }],
+      sales: [{
+        id: 's-1',
+        receipt_number: 'R-1',
+        created_at: '2026-12-01T10:00:00.000Z',
+        items: [{ productId: 'p-1', name: 'Tea', price: '12.5', quantity: 2 }],
+        total: '25',
       }],
-    )
+      legacy_imported: false,
+    })
 
     await expect(loadStore()).resolves.toEqual({
-      products: [{ dbId: 7, id: 'P-1', name: 'Tea', price: 12.5, stock: 4 }],
+      products: [{ dbId: 'p-1', id: 'P-1', name: 'Tea', price: 12.5, stock: 4 }],
       sales: [{
-        dbId: 9,
-        id: 'R-9',
+        dbId: 's-1',
+        id: 'R-1',
         createdAt: '2026-12-01T10:00:00.000Z',
-        items: [{ productId: 'P-1', name: 'Tea', price: 12.5, quantity: 2 }],
+        items: [{ productId: 'p-1', name: 'Tea', price: 12.5, quantity: 2 }],
         total: 25,
       }],
     })
-    expect(supabase.rpc).not.toHaveBeenCalled()
+    expect(invokeApi).toHaveBeenCalledWith(
+      '/store',
+      { action: 'load', legacy_data: null },
+      'app-session-token',
+    )
   })
 
-  it('imports valid legacy data only when the Supabase store is empty', async () => {
-    const legacyData = {
-      products: [{ id: 'P-1', name: 'Tea', price: 12.5, stock: 4 }],
-      sales: [{
-        id: 'R-1',
-        createdAt: '2026-12-01T10:00:00.000Z',
-        total: 25,
-        items: [{ productId: 'P-1', name: 'Tea', price: 12.5, quantity: 2 }],
-      }],
-    }
-    window.localStorage.getItem.mockReturnValue(JSON.stringify(legacyData))
-    queueReadResults(
-      [
-        { data: [], error: null },
-        { data: [{ id: 7, code: 'P-1', name: 'Tea', price: 12.5, stock: 4 }], error: null },
-      ],
-      [
-        { data: [], error: null },
-        { data: [], error: null },
-      ],
-    )
-    supabase.rpc.mockResolvedValue({ error: null })
+  it('removes legacy browser data only after the server confirms importing it', async () => {
+    window.localStorage.getItem.mockReturnValue('{"products":[],"sales":[]}')
+    invokeApi.mockResolvedValue({ products: [], sales: [], legacy_imported: true })
 
     await loadStore()
 
-    expect(supabase.rpc).toHaveBeenCalledWith('initialize_store', {
-      p_products: legacyData.products,
-      p_sales: legacyData.sales,
-    })
+    expect(invokeApi).toHaveBeenCalledWith(
+      '/store',
+      { action: 'load', legacy_data: '{"products":[],"sales":[]}' },
+      'app-session-token',
+    )
     expect(window.localStorage.removeItem).toHaveBeenCalledWith('mini-erp-data-v1')
   })
 
-  it('rejects malformed legacy data without initializing the store', async () => {
-    window.localStorage.getItem.mockReturnValue(JSON.stringify({ products: 'invalid', sales: [] }))
-    queueReadResults(
-      [{ data: [], error: null }],
-      [{ data: [], error: null }],
-    )
-
-    await expect(loadStore()).rejects.toThrow('อ่านข้อมูลเดิมไม่สำเร็จ: ข้อมูลเดิมในเบราว์เซอร์มีรูปแบบไม่ถูกต้อง')
-    expect(supabase.rpc).not.toHaveBeenCalled()
-  })
-
-  it('maps product writes and propagates database errors', async () => {
+  it('sends product changes through the store API and propagates errors', async () => {
     const product = { id: 'P-2', name: 'Coffee', price: 30, stock: 8 }
-    const savedRow = { id: 2, code: 'P-2', name: 'Coffee', price: '30', stock: 8 }
-    const query = createQuery({ data: savedRow, error: null })
-    supabase.from.mockReturnValue(query)
+    invokeApi.mockResolvedValue({
+      product: { id: 'p-2', code: 'P-2', name: 'Coffee', price: '30', stock: 8 },
+    })
 
     await expect(insertProduct(product)).resolves.toEqual({
-      dbId: 2, id: 'P-2', name: 'Coffee', price: 30, stock: 8,
+      dbId: 'p-2', id: 'P-2', name: 'Coffee', price: 30, stock: 8,
     })
-    expect(query.insert).toHaveBeenCalledWith({
-      code: 'P-2', name: 'Coffee', price: 30, stock: 8,
-    })
+    expect(invokeApi).toHaveBeenCalledWith('/store', {
+      action: 'insert_product',
+      product: { code: 'P-2', name: 'Coffee', price: 30, stock: 8 },
+    }, 'app-session-token')
 
     const databaseError = new Error('update failed')
-    const failedQuery = createQuery({ data: null, error: databaseError })
-    supabase.from.mockReturnValue(failedQuery)
-    await expect(updateProduct({ ...product, dbId: 2 })).rejects.toBe(databaseError)
+    invokeApi.mockRejectedValue(databaseError)
+    await expect(updateProduct({ ...product, dbId: 'p-2' })).rejects.toBe(databaseError)
   })
 
-  it('deletes products and sends only sale product ids and quantities to the RPC', async () => {
-    const deleteQuery = createQuery({ data: { id: 2 }, error: null })
-    supabase.from.mockReturnValue(deleteQuery)
-    await expect(deleteProduct({ dbId: 2 })).resolves.toEqual({ id: 2 })
-    expect(deleteQuery.eq).toHaveBeenCalledWith('id', 2)
+  it('restricts deletion and sale payloads to their relevant identifiers and quantities', async () => {
+    invokeApi.mockResolvedValue({ id: 'p-3' })
+    await expect(deleteProduct({ dbId: 'p-3' })).resolves.toEqual({ id: 'p-3' })
+    expect(invokeApi).toHaveBeenCalledWith(
+      '/store',
+      { action: 'delete_product', product_id: 'p-3' },
+      'app-session-token',
+    )
 
-    supabase.rpc.mockResolvedValue({
-      data: {
-        id: 3,
+    invokeApi.mockResolvedValue({
+      sale: {
+        id: 's-3',
         receipt_number: 'R-3',
         created_at: '2026-12-02T10:00:00.000Z',
-        items: [{ productId: 'P-2', name: 'Coffee', price: '30', quantity: 2 }],
+        items: [{ productId: 'p-2', name: 'Coffee', price: '30', quantity: 2 }],
         total: '60',
       },
-      error: null,
     })
-    await expect(createSale([{ dbId: 2, quantity: 2, name: 'Coffee', price: 30 }], 'R-3'))
-      .resolves.toMatchObject({ dbId: 3, id: 'R-3', total: 60 })
-    expect(supabase.rpc).toHaveBeenCalledWith('create_sale', {
-      p_items: [{ product_id: 2, quantity: 2 }],
-      p_receipt_number: 'R-3',
-    })
+    await expect(createSale([{ dbId: 'p-2', quantity: 2 }], 'R-3'))
+      .resolves.toMatchObject({ dbId: 's-3', id: 'R-3', total: 60 })
+    expect(invokeApi).toHaveBeenLastCalledWith('/store', {
+      action: 'create_sale',
+      items: [{ product_id: 'p-2', quantity: 2 }],
+      receipt_number: 'R-3',
+    }, 'app-session-token')
   })
 })

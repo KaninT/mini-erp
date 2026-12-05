@@ -46,6 +46,7 @@ export default function Icon({ name, size = 20 }) {
       </>
     ),
     plus: <path d="M12 5v14m-7-7h14" />,
+    minus: <path d="M5 12h14" />,
     edit: (
       <>
         <path d="m15 5 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />

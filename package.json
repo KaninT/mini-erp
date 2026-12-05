@@ -1,11 +1,14 @@
 {
   "name": "mini-erp",
   "private": true,
-  "version": "0.0.1",
+  "author": "@kaninT",
+  "version": "0.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node server/index.js",
     "build": "vite build",
+    "start": "node server/index.js",
     "create:superuser": "node scripts/create-superuser.mjs",
     "lint": "eslint .",
     "test": "vitest run",
